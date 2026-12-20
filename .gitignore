@@ -1,5 +1,14 @@
 /target
 
+# Built by cargo-ndk for local emulator builds (CI builds its own copy).
+/android/app/src/main/jniLibs/
+
+# Gradle and local Android Studio files.
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+
 # Signing keys must never be committed (see RELEASING.md).
 *.jks
 *.keystore
