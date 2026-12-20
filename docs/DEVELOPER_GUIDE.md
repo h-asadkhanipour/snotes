@@ -11,6 +11,7 @@ Do not try to fix a missing or broken local toolchain. In particular:
 - Do not run `pkg install rust`, `apt install rust`, `rustup`, or reinstall or delete `rustlib` folders.
 - Do not run `cargo test --workspace`, `cargo build`, `cargo clippy` or `gradle` locally as a way to check your work, and do not treat a failure of these commands on the local machine as a problem in the project.
 - On the maintainer's phone (Debian or Termux on Android), the installed Rust has no usable standard library for building, so `cargo` fails with errors such as "crate `std` required to be available in rlib format". This is a property of that machine. It was investigated and is not worth fixing, because CI does the work.
+- On a normal PC (Fedora, with Android Studio or the SDK) a local build and an emulator run are fine and are not forbidden by this rule. The steps are in `docs/CHEQUES_CARDS_REMINDERS_CHECKLIST.md`, section "Local build and emulator": Temurin JDK 17 is needed (Gradle 8.9 cannot run on Java 25), the Rust library is built for x86_64 only, and the local APK is not signed with the release key, so it cannot update over a GitHub build. CI stays the proof before a release.
 
 ## What builds what
 
