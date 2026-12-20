@@ -265,4 +265,110 @@
     <string name="about_author_title">سازنده</string>
     <string name="about_author_github">پروفایل گیت‌هاب</string>
     <string name="field_card_number">شماره کارت</string>
+    <string name="fast_category">یادداشت سریع</string>
+    <string name="field_owner">نام صاحب کارت</string>
+    <string name="field_expiry">تاریخ انقضا (ماه/سال)</string>
+    <string name="field_cvv2">CVV2</string>
+    <string name="field_sheba">شماره شبا</string>
+    <string name="field_account">شماره حساب</string>
+    <string name="field_bank">بانک</string>
+    <string name="card_copy">کپی شماره کارت</string>
+    <string name="card_share">اشتراک‌گذاری کارت</string>
+    <string name="card_copied">شماره کارت کپی شد</string>
+    <string name="card_share_title">اشتراک‌گذاری کارت</string>
+    <string name="card_scan">اسکن کارت با دوربین</string>
+    <string name="card_bad_number">این شماره کارت نادرست به نظر می&#8204;رسد (کنترل رقم)</string>
+    <string name="card_bad_sheba">این شماره شبا نادرست به نظر می&#8204;رسد</string>
+    <string name="scan_reading">در حال خواندن عکس کارت…</string>
+    <string name="scan_done">اسکن انجام شد. همه فیلدها را بررسی کنید.</string>
+    <string name="scan_none">چیزی خوانده نشد. فیلدها را دستی پر کنید.</string>
+    <string name="scan_no_camera">برنامه دوربین در این گوشی پیدا نشد</string>
+    <string name="rem_title">سررسیدهای نزدیک</string>
+    <plurals name="rem_bank_in">
+        <item quantity="one">قسط بانکی %1$s (%2$s) تا %3$s روز دیگر سررسید می&#8204;شود</item>
+        <item quantity="other">قسط بانکی %1$s (%2$s) تا %3$s روز دیگر سررسید می&#8204;شود</item>
+    </plurals>
+    <plurals name="rem_bank_late">
+        <item quantity="one">قسط بانکی %1$s (%2$s) %3$s روز عقب افتاده است</item>
+        <item quantity="other">قسط بانکی %1$s (%2$s) %3$s روز عقب افتاده است</item>
+    </plurals>
+    <string name="rem_bank_today">قسط بانکی %1$s (%2$s) امروز سررسید است</string>
+    <plurals name="rem_pay_in">
+        <item quantity="one">چک پرداختی به %1$s (%2$s) تا %3$s روز دیگر سررسید می&#8204;شود</item>
+        <item quantity="other">چک پرداختی به %1$s (%2$s) تا %3$s روز دیگر سررسید می&#8204;شود</item>
+    </plurals>
+    <plurals name="rem_pay_late">
+        <item quantity="one">چک پرداختی به %1$s (%2$s) %3$s روز عقب افتاده است</item>
+        <item quantity="other">چک پرداختی به %1$s (%2$s) %3$s روز عقب افتاده است</item>
+    </plurals>
+    <string name="rem_pay_today">چک پرداختی به %1$s (%2$s) امروز سررسید است</string>
+    <plurals name="rem_get_in">
+        <item quantity="one">چک دریافتی از %1$s (%2$s) تا %3$s روز دیگر سررسید می&#8204;شود</item>
+        <item quantity="other">چک دریافتی از %1$s (%2$s) تا %3$s روز دیگر سررسید می&#8204;شود</item>
+    </plurals>
+    <plurals name="rem_get_late">
+        <item quantity="one">چک دریافتی از %1$s (%2$s) %3$s روز عقب افتاده است</item>
+        <item quantity="other">چک دریافتی از %1$s (%2$s) %3$s روز عقب افتاده است</item>
+    </plurals>
+    <string name="rem_get_today">چک دریافتی از %1$s (%2$s) امروز سررسید است</string>
+    <string name="ch_title">چک&#8204;ها</string>
+    <string name="ch_to_pay">باید بپردازم</string>
+    <string name="ch_to_receive">دریافت می&#8204;کنم</string>
+    <string name="ch_pending_count">چک&#8204;های باز</string>
+    <string name="ch_empty_title">هنوز چکی ثبت نشده</string>
+    <string name="ch_empty_hint">برای افزودن چک، + را بزنید.</string>
+    <string name="ch_way_pay">این چک را من می&#8204;پردازم</string>
+    <string name="ch_way_get">این چک را من دریافت می&#8204;کنم</string>
+    <string name="ch_name_pay">پرداخت به (شخص)</string>
+    <string name="ch_name_get">دریافت از (شخص)</string>
+    <string name="ch_amount">مبلغ چک</string>
+    <string name="ch_number">شماره چک (اختیاری)</string>
+    <string name="ch_bank">بانک (اختیاری)</string>
+    <string name="ch_note">توضیح (اختیاری)</string>
+    <string name="ch_mark_paid">پرداخت شد</string>
+    <string name="ch_mark_cashed">نقد شد</string>
+    <string name="ch_mark_pending">برگرداندن به حالت باز</string>
+    <string name="ch_done">انجام شد</string>
+    <string name="ch_overdue">عقب&#8204;افتاده</string>
+    <string name="ch_form_new">چک جدید</string>
+    <string name="ch_form_edit">ویرایش چک</string>
+    <string name="ch_delete">حذف چک</string>
+    <string name="ch_delete_confirm">این چک حذف شود؟ دستگاه&#8204;های دیگر شما هم پس از همگام&#8204;سازی آن را حذف می&#8204;کنند.</string>
+    <string name="ch_err_name">برای شخص یک نام بنویسید</string>
+    <string name="ch_err_amount">مبلغ باید عددی بزرگ&#8204;تر از صفر باشد</string>
+    <string name="ch_err_date">تاریخ سررسید معتبر نیست</string>
+    <string name="ch_reserved">«%1$s» برای چک&#8204;ها رزرو شده است. دسته دیگری انتخاب کنید.</string>
+    <string-array name="bank_names">
+        <item>ملی</item>
+        <item>ملت</item>
+        <item>تجارت</item>
+        <item>صادرات</item>
+        <item>سپه</item>
+        <item>رفاه کارگران</item>
+        <item>کشاورزی</item>
+        <item>مسکن</item>
+        <item>پارسیان</item>
+        <item>پاسارگاد</item>
+        <item>سامان</item>
+        <item>اقتصاد نوین</item>
+        <item>کارآفرین</item>
+        <item>سینا</item>
+        <item>شهر</item>
+        <item>آینده</item>
+        <item>دی</item>
+        <item>پست بانک</item>
+        <item>صنعت و معدن</item>
+        <item>توسعه صادرات</item>
+        <item>توسعه تعاون</item>
+        <item>سرمایه</item>
+        <item>قوامین</item>
+        <item>انصار</item>
+        <item>ایران زمین</item>
+        <item>مهر ایران</item>
+        <item>گردشگری</item>
+        <item>حکمت ایرانیان</item>
+        <item>کوثر</item>
+        <item>نور</item>
+        <item>مهر اقتصاد</item>
+    </string-array>
 </resources>

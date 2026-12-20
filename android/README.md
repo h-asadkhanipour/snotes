@@ -2,7 +2,7 @@
 
 A thin Kotlin app around the Rust core. The app holds no rules and no secrets of its own: it shows what the Rust library returns and passes the user's input back.
 
-    Kotlin UI (plain Android views, no libraries)
+    Kotlin UI (plain Android views; ML Kit is the only library, for the card scan)
             |  JNI
     notes-android   (Rust, cdylib, only translates calls)
             |
@@ -19,6 +19,10 @@ Kotlin files in `app/src/main/kotlin/app/snotes/`:
 - `Money.kt`: amounts and totals for money categories.
 - `Export.kt`: export of notes and categories as text and PDF.
 - `Lang.kt`: the app language (saved choice, first-run decision, locale wrapper, Persian digits, Unicode isolates).
+- `CardFields.kt`, `CardBoxes.kt`, `BankBins.kt`: card lines, the four number boxes, Luhn and Sheba checks, the bank guess.
+- `CardScan.kt`, `CardOcr.kt`: reading card text from a photo (parser, camera, ML Kit, photo deletion).
+- `Cheque.kt`, `ChequesScreen.kt`, `DatePickerRow.kt`: the Cheques section.
+- `Reminders.kt`: which bank months and cheques are due within 3 days.
 
 The Rust bridge is in `../notes-android`.
 
@@ -93,8 +97,8 @@ When you pay in an online payment app or gateway and tap its Share button, "Secu
 
 ## Using the app
 
-- Home screen: one tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. Tap a tile to see its notes. The search box on the home screen searches all notes. The Bank Debts and People debts tiles are in the same grid and are always shown. Long press a tile to pin or unpin it; pinned tiles come first.
-- The round + button on the home screen starts a fast note in the category "Fast notes", and you can change the category before saving. Inside a category it starts with that category filled in.
+- Home screen: one tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. Tap a tile to see its notes. The search box on the home screen searches all notes. The Bank Debts, People debts and Cheques tiles are in the same grid and are always shown. Long press a tile to pin or unpin it; pinned tiles come first.
+- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian «یادداشت سریع»; the name follows the app language when the button is pressed, and old notes keep their own tile), and you can change the category before saving. Inside a category it starts with that category filled in.
 - First start: enter a passphrase twice and tap "Create vault". Folder and device name are under "Vault folder & device".
 - The default folder is private to the app, so nothing else can read it, and Syncthing cannot see it either.
 - To sync with Syncthing, use a folder that Syncthing shares, for example `/storage/emulated/0/SecureNotes`. Android then asks for "All files access" for this app; allow it and tap the button again.
@@ -120,7 +124,19 @@ In money categories (expenses, household expenses, receipts, rent, landlord paym
 
 ## Card numbers
 
-In the category `cards` the note editor has a Card number field, grouped as 4 groups of 4 digits while you type. Persian and Arabic-Indic digits are converted, so the number is always saved with English digits, as the first line of the note body (`Card: 1234 5678 9012 3456`). Files: CardNumber.kt, CardNumberTest.kt.
+In the category `cards` the note editor shows the card number as four boxes of four digits. Persian and Arabic-Indic digits are converted, so the number is always saved with English digits, as the first line of the note body (`Card: 1234 5678 9012 3456`). A full box moves the focus to the next one, and a pasted number is spread over the boxes. Files: CardNumber.kt, CardNumberTest.kt, CardBoxes.kt.
+
+## Card details and scan
+
+A card note keeps these lines at the top of the body, in this order, followed by the free note text: `Card:`, `Owner:`, `Expiry:` (MM/YY), `CVV2:`, `Sheba:`, `Account:`, `Bank:`. The lines stay English in the vault; only the labels on screen are translated. Old notes with only a `Card:` line still open.
+
+- A wrong card number (Luhn) or a wrong Sheba (length or checksum) shows a red hint but never blocks saving.
+- When the number reaches 6 digits and the bank field is empty, the bank is suggested from a table of first digits (`BankBins.kt`). The table was written from memory: compare it with a public BIN list when a wrong bank shows up. Typed text is never overwritten.
+- "Copy card number" puts the 16 digits on the clipboard (marked sensitive on Android 13 and newer). "Share card" sends the owner name and the number in 4 groups as text. CVV2, Sheba and account number are never shared. Nothing clears the clipboard.
+- The category export leaves the CVV2 line out, because the export file is not encrypted.
+- "Scan card with camera" (new card notes only): the system camera app takes the photo into one private cache file, the text is read on the phone by the bundled ML Kit recognizer, and the photo is deleted at once, even when reading fails. No image is ever stored in the vault. Only empty fields are filled, and you check every field. It reads Latin digits only; owner name and CVV2 are best guesses; account number and bank are never on the card. The camera hides the app, so the app locks as usual: the read text waits in memory for at most two minutes and fills the form after the next unlock.
+- The app declares no CAMERA permission (the system camera app does the photo) and no INTERNET permission. ML Kit is the only library and it is closed source. CI fails if the APK asks for INTERNET or CAMERA.
+- Files: CardFields.kt, CardScan.kt, CardOcr.kt, BankBins.kt, with their tests.
 
 ## Export as PDF or text
 
@@ -162,7 +178,26 @@ What this means:
 - No import in the app, and the app searches titles and categories only, not note text.
 - No attachments or photos.
 - The passphrase passes through a Java string, which cannot be wiped from memory. The Rust copy is wiped. This is a known weakness of a Kotlin front end.
-- Only arm64 and 32-bit ARM phones are built. Android 11 or newer is required (minSdk 30).
+- Releases are built for arm64 and 32-bit ARM phones only. The development APK (`android-apk.yml`) also contains x86_64, so it runs on a PC emulator. Android 11 or newer is required (minSdk 30).
+- Reminders appear only while the app is open and unlocked. There are no system notifications.
+
+## Cheques
+
+The Cheques tile opens a list of cheques you must pay and cheques others must pay you. The top card shows the total to pay, the total to receive and the number of pending cheques. Rows show the person, amount, direction, due date and an OVERDUE or DONE mark. Open a cheque to mark it paid (or cashed, for a cheque you receive), change it or delete it. The form has the direction, person, amount, Jalali or Gregorian due date, and optional cheque number, bank and note. A cheque form keeps no draft.
+
+Cheques are encrypted notes in the reserved category `cheques`: the title is the person and the body holds `Amount:`, `Way:` (`owe` = I pay, `owed` = I receive), `Calendar:`, `Due:`, `Done:` and the optional `Number:`, `Bank:`, `Note:`. The vault format does not change. An ordinary category named `cheques` that already exists would show as UNREADABLE here: rename it before updating. Files: Cheque.kt, ChequesScreen.kt, DatePickerRow.kt.
+
+## Reminders
+
+After unlock the home screen lists every unpaid bank debt month and every pending cheque whose due date is from 3 days before to 3 days after today, sorted by due date. Late items use the red banner. Tap a banner to open the debt or cheque. Paid or cashed items and conflicted or unreadable notes are skipped. After 3 days late the reminder stops, but the OVERDUE marks on the lists stay. The list is computed from the vault each time; nothing is stored outside it. File: Reminders.kt.
+
+## Run on the Android Studio emulator
+
+1. Push, wait for a green `Android APK` run, then `gh run download <run id> -n snotes-apk`.
+2. Start an x86_64 emulator image with Android 11 or newer.
+3. `adb install -r app-debug.apk`.
+
+The emulator has its own vault, separate from the phone: use fake data only. The camera scan works with the emulator's virtual camera.
 
 ## Bank Debts
 

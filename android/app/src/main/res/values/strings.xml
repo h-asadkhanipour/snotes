@@ -265,4 +265,110 @@
     <string name="about_author_title">Author</string>
     <string name="about_author_github">GitHub profile</string>
     <string name="field_card_number">Card number</string>
+    <string name="fast_category">Fast notes</string>
+    <string name="field_owner">Card owner name</string>
+    <string name="field_expiry">Expiry (MM/YY)</string>
+    <string name="field_cvv2">CVV2</string>
+    <string name="field_sheba">Sheba number</string>
+    <string name="field_account">Account number</string>
+    <string name="field_bank">Bank</string>
+    <string name="card_copy">Copy card number</string>
+    <string name="card_share">Share card</string>
+    <string name="card_copied">Card number copied</string>
+    <string name="card_share_title">Share card</string>
+    <string name="card_scan">Scan card with camera</string>
+    <string name="card_bad_number">This card number looks wrong (checksum)</string>
+    <string name="card_bad_sheba">This Sheba number looks wrong</string>
+    <string name="scan_reading">Reading the card photo…</string>
+    <string name="scan_done">Scan done. Check every field.</string>
+    <string name="scan_none">Nothing was read. Fill the fields by hand.</string>
+    <string name="scan_no_camera">No camera app was found on this phone</string>
+    <string name="rem_title">Due soon</string>
+    <plurals name="rem_bank_in">
+        <item quantity="one">Bank payment %1$s (%2$s) is due in %3$s day</item>
+        <item quantity="other">Bank payment %1$s (%2$s) is due in %3$s days</item>
+    </plurals>
+    <plurals name="rem_bank_late">
+        <item quantity="one">Bank payment %1$s (%2$s) is %3$s day late</item>
+        <item quantity="other">Bank payment %1$s (%2$s) is %3$s days late</item>
+    </plurals>
+    <string name="rem_bank_today">Bank payment %1$s (%2$s) is due today</string>
+    <plurals name="rem_pay_in">
+        <item quantity="one">Cheque to pay to %1$s (%2$s) is due in %3$s day</item>
+        <item quantity="other">Cheque to pay to %1$s (%2$s) is due in %3$s days</item>
+    </plurals>
+    <plurals name="rem_pay_late">
+        <item quantity="one">Cheque to pay to %1$s (%2$s) is %3$s day late</item>
+        <item quantity="other">Cheque to pay to %1$s (%2$s) is %3$s days late</item>
+    </plurals>
+    <string name="rem_pay_today">Cheque to pay to %1$s (%2$s) is due today</string>
+    <plurals name="rem_get_in">
+        <item quantity="one">Cheque from %1$s (%2$s) to receive is due in %3$s day</item>
+        <item quantity="other">Cheque from %1$s (%2$s) to receive is due in %3$s days</item>
+    </plurals>
+    <plurals name="rem_get_late">
+        <item quantity="one">Cheque from %1$s (%2$s) to receive is %3$s day late</item>
+        <item quantity="other">Cheque from %1$s (%2$s) to receive is %3$s days late</item>
+    </plurals>
+    <string name="rem_get_today">Cheque from %1$s (%2$s) to receive is due today</string>
+    <string name="ch_title">Cheques</string>
+    <string name="ch_to_pay">I must pay</string>
+    <string name="ch_to_receive">I will receive</string>
+    <string name="ch_pending_count">Pending cheques</string>
+    <string name="ch_empty_title">No cheques yet</string>
+    <string name="ch_empty_hint">Tap + to add a cheque.</string>
+    <string name="ch_way_pay">I pay this cheque</string>
+    <string name="ch_way_get">I receive this cheque</string>
+    <string name="ch_name_pay">Pay to (person)</string>
+    <string name="ch_name_get">Received from (person)</string>
+    <string name="ch_amount">Cheque amount</string>
+    <string name="ch_number">Cheque number (optional)</string>
+    <string name="ch_bank">Bank (optional)</string>
+    <string name="ch_note">Note (optional)</string>
+    <string name="ch_mark_paid">Mark as paid</string>
+    <string name="ch_mark_cashed">Mark as cashed</string>
+    <string name="ch_mark_pending">Mark as pending</string>
+    <string name="ch_done">DONE</string>
+    <string name="ch_overdue">OVERDUE</string>
+    <string name="ch_form_new">New cheque</string>
+    <string name="ch_form_edit">Edit cheque</string>
+    <string name="ch_delete">Delete cheque</string>
+    <string name="ch_delete_confirm">Delete this cheque? Your other devices delete it too after they sync.</string>
+    <string name="ch_err_name">Give the person a name</string>
+    <string name="ch_err_amount">The amount must be a number above zero</string>
+    <string name="ch_err_date">The due date is not a valid date</string>
+    <string name="ch_reserved">\"%1$s\" is reserved for Cheques. Choose another category.</string>
+    <string-array name="bank_names">
+        <item>Melli</item>
+        <item>Mellat</item>
+        <item>Tejarat</item>
+        <item>Saderat</item>
+        <item>Sepah</item>
+        <item>Refah Kargaran</item>
+        <item>Keshavarzi</item>
+        <item>Maskan</item>
+        <item>Parsian</item>
+        <item>Pasargad</item>
+        <item>Saman</item>
+        <item>Eghtesad Novin</item>
+        <item>Karafarin</item>
+        <item>Sina</item>
+        <item>Shahr</item>
+        <item>Ayandeh</item>
+        <item>Dey</item>
+        <item>Post Bank</item>
+        <item>Sanat o Madan</item>
+        <item>Tosee Saderat</item>
+        <item>Tosee Taavon</item>
+        <item>Sarmayeh</item>
+        <item>Ghavamin</item>
+        <item>Ansar</item>
+        <item>Iran Zamin</item>
+        <item>Mehr Iran</item>
+        <item>Gardeshgari</item>
+        <item>Hekmat Iranian</item>
+        <item>Kosar</item>
+        <item>Noor</item>
+        <item>Mehr Eqtesad</item>
+    </string-array>
 </resources>

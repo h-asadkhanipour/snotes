@@ -102,8 +102,10 @@ class Ui(private val context: Context, val p: Palette) {
         fill: Int = p.surface,
         ltr: Boolean = false,
         groupAmount: Boolean = false,
+        numeric: Boolean = false,
     ): EditText = EditText(context).apply {
         inputType = when {
+            numeric -> InputType.TYPE_CLASS_NUMBER
             password -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             multiline -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
                 InputType.TYPE_TEXT_FLAG_CAP_SENTENCES

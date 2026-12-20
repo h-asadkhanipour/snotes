@@ -38,7 +38,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       - uses: Swatinem/rust-cache@v2
 
@@ -48,7 +48,7 @@ jobs:
       - name: Build the Rust library
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION"
-          cargo ndk -t arm64-v8a -t armeabi-v7a -o android/app/src/main/jniLibs build --release -p notes-android
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o android/app/src/main/jniLibs build --release -p notes-android
 
       - name: Work out the development version
         run: |
@@ -95,6 +95,15 @@ jobs:
         run: |
           APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs "$APK"
+
+      - name: Check that the APK asks for no internet and no camera permission
+        run: |
+          APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -n 1)
+          "$ANDROID_HOME/build-tools/34.0.0/aapt2" dump permissions "$APK" | tee "$RUNNER_TEMP/perms.txt"
+          if grep -E 'INTERNET|CAMERA' "$RUNNER_TEMP/perms.txt"; then
+            echo "The APK asks for a forbidden permission" >&2
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:

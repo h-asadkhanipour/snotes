@@ -62,5 +62,5 @@ The tag is checked against `Cargo.toml`. The Android `versionName` and `versionC
 ## Style of changes
 
 - Prefer small patches to existing files. Do not rewrite a whole file unless more than half of it changes.
-- Keep the Android app free of libraries: plain Android views.
+- Keep the Android app free of libraries: plain Android views. The one exception is ML Kit text recognition (bundled, offline), used for the card scan. Do not add a library without a decision, and keep INTERNET and CAMERA out of the APK: `android-apk.yml` fails if either permission appears.
 - Update `docs/` and `android/README.md` when behaviour changes.

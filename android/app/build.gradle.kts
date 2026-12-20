@@ -64,9 +64,11 @@ android {
 
 }
 
-// No app dependencies on purpose: plain Android views, and the Rust library
-// (built by cargo-ndk into src/main/jniLibs) does all the real work.
-// JUnit is the only dependency, and only the unit tests use it (it never reaches the APK).
+// Plain Android views, and the Rust library (built by cargo-ndk into src/main/jniLibs)
+// does all the real work. The one app dependency is ML Kit text recognition (bundled,
+// works offline), used only to read a card photo for the card scan.
+// JUnit is test only (it never reaches the APK).
 dependencies {
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     testImplementation("junit:junit:4.13.2")
 }

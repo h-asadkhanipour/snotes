@@ -8,7 +8,8 @@ import java.util.Locale
 /** A small picture for the usual categories. Any other category gets a folder. */
 fun categoryIcon(category: String): String = when (category.trim().lowercase(Locale.ROOT)) {
     "drafts" -> "📝"
-    "fast notes" -> "⚡"
+    "fast notes", "یادداشت سریع" -> "⚡"
+    "cheques" -> "📃"
     "bank debts" -> "🏦"
     "people debts" -> "👥"
     "cards", "card", "credit cards", "credit card", "کارت", "کارت\u200cها", "کارتها" -> "💳"

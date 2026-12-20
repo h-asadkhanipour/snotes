@@ -25,11 +25,12 @@ Secure Notes keeps your notes, cards, receipts and to-dos in an encrypted vault 
 ## Home screen
 
 - One tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. A category you have used keeps its tile even when it has no notes.
-- The Bank Debts and People debts tiles are in the same grid and are always shown.
+- The Bank Debts, People debts and Cheques tiles are in the same grid and are always shown.
+- After unlock, a "Due soon" list at the top shows bank payments and cheques due from 3 days before to 3 days after their due date (see Cheques and reminders).
 - Long press a tile to pin it or unpin it. Pinned tiles come first, in the order you pinned them.
 - The gear button opens Settings and the About page, which shows the author's GitHub profile.
 - Tap a tile to see its notes. The search box searches titles and categories of all notes.
-- The round + button on the home screen starts a fast note in the category "Fast notes". You can change the category before you save. Inside a category the + button starts with that category filled in.
+- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian: «یادداشت سریع»). You can change the category before you save. Inside a category the + button starts with that category filled in.
 
 ## Notes and categories
 
@@ -45,6 +46,21 @@ In money categories (expenses, receipts, rent and their Persian names) a note ha
 In the category "cards" a note has a Card number field. It is shown as 4 groups of 4 digits and is always saved with English digits, even if you type Persian digits.
 
 For receipts of payments made for other people: write one note per receipt, put what you paid in Amount, and write who it was for in the note.
+
+## Cheques and reminders
+
+- The Cheques tile lists cheques you must pay and cheques others must pay you, with the total to pay, the total to receive and the number of pending cheques. Tap + to add one: direction, person, amount, due date (Jalali or Gregorian), and optionally the cheque number, bank and a note.
+- Open a cheque to mark it paid (or cashed, for a cheque you receive), edit it or delete it. Late pending cheques are marked OVERDUE.
+- "cheques" is a reserved category name. If you already have an ordinary category with that name, rename it before updating.
+- Reminders are shown only inside the app, after you unlock: every unpaid bank debt month and every pending cheque due from 3 days before to 3 days after today is listed on the home screen. Tap one to open it. Paid or cashed items are not listed, and after 3 days late the reminder stops. The phone shows nothing while the app is closed.
+
+## Card details, scan, copy and share
+
+- In the category "cards" a note has the card number in four boxes of four digits, the owner name, expiry (MM/YY), CVV2, Sheba, account number and bank. The bank is suggested from the first digits of the number, and you can change it.
+- A wrong card number or Sheba shows a red hint, but you can still save.
+- "Copy card number" copies the 16 digits. "Share card" sends the owner name and the number only. CVV2, Sheba and account number are never shared. The clipboard is not cleared by the app.
+- "Scan card with camera" (new card notes only) opens the phone's camera. The text is read on the phone, the photo is deleted at once, and nothing is stored but text. After you unlock again the form opens with the fields it could read; check every field. It reads English digits only, and owner name and CVV2 are best guesses. If nothing is read, fill the fields by hand.
+- "Export this category" leaves the CVV2 out of the exported file.
 
 ## Sharing a receipt into the app
 
@@ -75,10 +91,12 @@ If a note was edited on two devices it is marked `[CONFLICT]`. Open it and choos
 - "Export this note" exports what is on the screen, including unsaved edits.
 - "Export this category" exports all of its notes in one file. Money categories start with the total.
 - Files go to `Downloads/SecureNotes`. Exported files are NOT encrypted: delete them when you no longer need them.
+- A category export leaves out the CVV2 of card notes, but not the other card lines.
 
 ## Limits
 
 - No attachments or photos yet.
 - Search covers titles and categories, not note text.
-- No clipboard clearing yet.
+- No clipboard clearing yet: a copied card number stays on the clipboard until you copy something else.
+- Reminders appear only while the app is open and unlocked.
 - Android 11 or newer, arm64 and 32-bit ARM phones only.

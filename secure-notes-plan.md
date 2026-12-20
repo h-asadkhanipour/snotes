@@ -120,6 +120,7 @@ All logic lives in `notes-core`. The UI is thin and holds no secrets or business
 ### OCR (card photo or imported image)
 - Extract number, expiry; CVV2 is on the back, so a second photo or manual entry.
 - Candidates: ML Kit on Android (closed source, offline), Tesseract (C++), `ocrs` (pure Rust, newer). Test on my own cards before choosing.
+- Decision (version 0.8.0 work): ML Kit text recognition, the bundled offline variant, was chosen over `ocrs`. It needs no model files and no extra Rust code, and it is far more accurate. Cost: it is closed source, it is the app's first library, and it makes the APK bigger. The system camera app takes the photo, so the app needs no CAMERA permission; the photo is deleted right after reading and only text is kept. `ocrs` stays the fallback if the size is a problem.
 - Validate with the Luhn checksum and an MM/YY pattern. Always show the result for correction.
 - Delete the photo after extraction unless I choose to keep it, and then store it encrypted.
 
@@ -180,7 +181,7 @@ Rule for every stage: it is done only when its tests pass **and** I can run a de
 - Done when: the APK installs on my phone, I can unlock, edit, lock automatically, and sync with Linux.
 
 ### Stage 9: OCR
-- [ ] Try `ocrs` or another engine on my own cards
+- [ ] Try `ocrs` or another engine on my own cards (ML Kit was chosen and built into the app, see the OCR part above; the 8 of 10 test on real photos is still to do)
 - [ ] Luhn check, expiry parsing, correction screen
 - Done when: on at least 8 of 10 real card photos (my own cards, tested on a safe device) the number is correct after the Luhn check plus a manual correction, and the photo is deleted afterwards.
 

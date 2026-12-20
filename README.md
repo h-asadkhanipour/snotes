@@ -11,7 +11,7 @@ Open source and free to use, under the MIT licence (see `LICENSE`). The source c
 - English: [docs/USAGE.md](docs/USAGE.md)
 - فارسی: [docs/USAGE.fa.md](docs/USAGE.fa.md)
 
-The guides cover installing and updating the Android app, the language, categories, totals, sharing, drafts, fingerprint unlock, syncing and export.
+The guides cover installing and updating the Android app, the language, categories, totals, cheques and reminders, card details and scan, sharing, drafts, fingerprint unlock, syncing and export.
 
 ## Goals
 
@@ -28,10 +28,11 @@ Implemented:
 - `notes-core`: vault format version 1, encryption, merge logic, conflict detection.
 
 - `notes-android` and `android/`: Android app (thin Kotlin shell around the Rust core) with one tile per category, a list of notes per category, fingerprint unlock, an automatic total for money categories, search, light and dark mode, and an About page. See `android/README.md`.
+- Cheques (to pay and to receive), in-app reminders for bank debt months and cheques (3 days before to 3 days after the due date), full debit card details (four number boxes, owner, expiry, CVV2, Sheba, account, bank, copy and share) and a card scan with the camera. The scan reads the photo on the phone with the bundled ML Kit recognizer and deletes it at once. See `android/README.md`.
 - Persian (فارسی) and English in the Android app. The language is chosen on the first screen, before a vault exists, and can be changed later. Persian screens are mirrored right to left and show Persian digits. Notes are never translated or changed: the language only affects what is shown. The core error texts stay English. The Persian translation has not been reviewed by a native reader yet.
 - Automated tests, clippy with warnings as errors, and `cargo audit` in CI. The APK is built by GitHub Actions.
 
-Not implemented yet: attachments, OCR of card photos, log compaction, tested Syncthing sync, clipboard clearing. See section 9 of `secure-notes-plan.md` for the full list.
+Not implemented yet: attachments, log compaction, tested Syncthing sync, clipboard clearing, system notifications. See section 9 of `secure-notes-plan.md` for the full list.
 
 ## How it works
 
@@ -82,7 +83,7 @@ Point your sync tool at the vault folder on every device and give each device it
 notes-core/      library: crypto, file format, merge logic, vault
 
 notes-android/   JNI bridge between the Android app and notes-core
-android/         the Android app (Kotlin, plain Android views)
+android/         the Android app (Kotlin, plain Android views; ML Kit for the card scan)
 FORMAT.md        specification of the vault file format
 LICENSE          MIT licence
 secure-notes-plan.md   decisions, features, learning checklist, status

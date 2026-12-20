@@ -3,12 +3,17 @@ package app.snotes
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.PersistableBundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -37,8 +42,13 @@ private const val DRAFT_HEADER = "Draft category: "
 private const val UNTITLED = "Untitled draft"
 private const val DRAFT_DELAY_MS = 10_000L
 
-// How long a shared receipt waits for the vault to be unlocked.
+// How long a shared receipt (or a scanned card) waits for the vault to be unlocked.
 private const val SHARE_TTL_MS = 120_000L
+
+private const val SCAN_REQUEST = 4711
+
+/** The text read from a card photo, waiting for the vault to be unlocked. */
+private class PendingScan(val result: ScanResult, val draftId: String?, val category: String, val at: Long)
 
 /** Something another app shared into Secure Notes, for example a payment receipt. */
 private class Shared(val text: String, val subject: String, val hasFile: Boolean)
@@ -92,6 +102,7 @@ class NotesActivity : Activity() {
 
     internal val debts by lazy { DebtsScreen(this) }
     internal val people by lazy { PeopleScreen(this) }
+    internal val cheques by lazy { ChequesScreen(this) }
 
     private var busy = false
     internal var onBack: (() -> Unit)? = null
@@ -124,6 +135,14 @@ class NotesActivity : Activity() {
     private var pendingShare: Shared? = null
     private var sharedAt = 0L
 
+    // A card scan: the camera is open, the text is being read, or the text waits for the unlock.
+    private var pendingScan: PendingScan? = null
+    private var scanReading = false
+    private var scanDraft: String? = null
+    private var scanCategory = ""
+    private var scanBanner: View? = null
+    private var unlocked = false
+
     private companion object {
         // Keeps a shared receipt alive across the recreate() that applies a new language.
         private var carriedShare: Shared? = null
@@ -144,6 +163,7 @@ class NotesActivity : Activity() {
         p = Palette.of(this)
         ui = Ui(this, p)
         bio = Biometric(this)
+        sweepScanFiles(this)
         window.setBackgroundDrawable(ColorDrawable(p.bg))
         if (savedInstanceState == null) {
             readShare(intent)?.let { share ->
@@ -168,6 +188,32 @@ class NotesActivity : Activity() {
         pendingShare = share
         sharedAt = SystemClock.elapsedRealtime()
         lockNow()
+    }
+
+    /** The camera app came back. The photo is read in the background and then deleted. */
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != SCAN_REQUEST) return
+        if (resultCode != RESULT_OK) {
+            sweepScanFiles(this)
+            return
+        }
+        val draftId = scanDraft
+        val category = scanCategory
+        scanReading = true
+        // The camera hid the app, so the vault is locked: show the unlock screen with its banner.
+        if (!unlocked) showStart()
+        recognizeCard(this) { result ->
+            scanReading = false
+            scanBanner?.visibility = View.GONE
+            if (result == null) {
+                toast(getString(R.string.scan_none))
+                return@recognizeCard
+            }
+            val scan = PendingScan(result, draftId, category, SystemClock.elapsedRealtime())
+            if (unlocked) openScanned(scan) else pendingScan = scan
+        }
     }
 
     override fun onResume() {
@@ -283,6 +329,7 @@ class NotesActivity : Activity() {
     }
 
     private fun lockNow() {
+        unlocked = false
         try {
             NativeVault.lock()
         } catch (e: Throwable) {
@@ -316,12 +363,44 @@ class NotesActivity : Activity() {
             showUnlock(e.message?.let { m -> friendlyMessage(this, m) })
             return
         }
+        unlocked = true
         val share = takeShare()
         if (share != null) {
             openShared(share)
             return
         }
+        val scan = takeScan()
+        if (scan != null) {
+            openScanned(scan)
+            return
+        }
         showBrowse(warnings)
+    }
+
+    private fun takeScan(): PendingScan? {
+        val scan = pendingScan ?: return null
+        pendingScan = null
+        val fresh = SystemClock.elapsedRealtime() - scan.at <= SHARE_TTL_MS
+        return if (fresh) scan else null
+    }
+
+    /** Opens the card form with the scanned fields merged in; typed fields are kept. */
+    private fun openScanned(scan: PendingScan) {
+        toast(getString(R.string.scan_done))
+        val draftId = scan.draftId
+        if (draftId != null) {
+            val versions = try {
+                NativeVault.show(draftId)
+            } catch (e: Exception) {
+                emptyList()
+            }
+            if (versions.size == 1 && !versions[0].deleted) {
+                openDraft(draftId, versions[0], scan.result)
+                return
+            }
+        }
+        val data = scan.result.mergeInto(CardData("", "", "", "", "", "", ""))
+        showEditor(null, scan.category.ifEmpty { "cards" }, "", joinCardData(data, ""), null, true)
     }
 
     private fun takeShare(): Shared? {
@@ -394,7 +473,14 @@ class NotesActivity : Activity() {
             val versions = NativeVault.show(n.id)
             versions.forEachIndexed { index, v ->
                 if (v.deleted) return@forEachIndexed
-                val split = if (money) splitAmount(v.body) else AmountSplit("", v.body)
+                // The export file is not encrypted, so a card's CVV2 is left out of it.
+                val cardParts = splitCardData(v.body)
+                val exportBody = if (cardParts.data.cvv.isEmpty()) {
+                    v.body
+                } else {
+                    joinCardData(cardParts.data.copy(cvv = ""), cardParts.rest)
+                }
+                val split = if (money) splitAmount(exportBody) else AmountSplit("", exportBody)
                 val label = if (versions.size > 1) {
                     getString(R.string.conflict_version, num(index + 1), num(versions.size))
                 } else {
@@ -426,6 +512,7 @@ class NotesActivity : Activity() {
                         toast(getString(R.string.reserved_draft, Lang.isolate(DRAFT_CATEGORY)))
                     isDebtCategory(name) -> toast(getString(R.string.bd_reserved, Lang.isolate(DEBT_CATEGORY)))
                     isPeopleCategory(name) -> toast(getString(R.string.pd_reserved, Lang.isolate(PEOPLE_CATEGORY)))
+                    isChequeCategory(name) -> toast(getString(R.string.ch_reserved, Lang.isolate(CHEQUE_CATEGORY)))
                     isSettingsCategory(name) -> toast(getString(R.string.reserved_settings, Lang.isolate(SETTINGS_CATEGORY)))
                     else -> {
                         val existing = notes.firstOrNull { it.category.equals(name, ignoreCase = true) }?.category
@@ -620,6 +707,12 @@ class NotesActivity : Activity() {
         col.addView(ui.banner(getString(R.string.prerelease_fake)), ui.lp(bottom = 12))
         if (pendingShare != null) {
             col.addView(ui.banner(getString(R.string.unlock_to_save_receipt)), ui.lp(bottom = 12))
+        }
+        scanBanner = null
+        if (scanReading) {
+            val reading = ui.banner(getString(R.string.scan_reading))
+            scanBanner = reading
+            col.addView(reading, ui.lp(bottom = 12))
         }
         if (message != null) col.addView(ui.banner(message, danger = true), ui.lp(bottom = 12))
 
@@ -884,6 +977,9 @@ class NotesActivity : Activity() {
             )
         }
 
+        val reminderBox = ui.column()
+        col.addView(reminderBox, ui.lp())
+
         col.addView(
             ui.outlineButton(getString(R.string.new_category_button)) { askNewCategory() },
             ui.lp(bottom = 12),
@@ -893,7 +989,75 @@ class NotesActivity : Activity() {
         host = ui.column()
         col.addView(host, ui.lp())
         fillHome()
-        show(screen(col) { showEditor(null, FAST_CATEGORY, "", "") })
+        show(screen(col) { showEditor(null, getString(R.string.fast_category), "", "") })
+        loadReminders(reminderBox, screenId)
+    }
+
+    private fun reminderText(r: Reminder): String {
+        val amount = formatAmount(r.amount, Lang.current(this))
+        val name = Lang.isolate(r.name)
+        val n = Math.abs(r.days)
+        val today = when (r.kind) {
+            RemKind.BANK -> R.string.rem_bank_today
+            RemKind.CHEQUE_PAY -> R.string.rem_pay_today
+            RemKind.CHEQUE_GET -> R.string.rem_get_today
+        }
+        val inDays = when (r.kind) {
+            RemKind.BANK -> R.plurals.rem_bank_in
+            RemKind.CHEQUE_PAY -> R.plurals.rem_pay_in
+            RemKind.CHEQUE_GET -> R.plurals.rem_get_in
+        }
+        val late = when (r.kind) {
+            RemKind.BANK -> R.plurals.rem_bank_late
+            RemKind.CHEQUE_PAY -> R.plurals.rem_pay_late
+            RemKind.CHEQUE_GET -> R.plurals.rem_get_late
+        }
+        return when {
+            r.days == 0 -> getString(today, name, amount)
+            r.days > 0 -> resources.getQuantityString(inDays, n, name, amount, num(n))
+            else -> resources.getQuantityString(late, n, name, amount, num(n))
+        }
+    }
+
+    /** Reads bank debts and cheques off the UI thread and lists those due within 3 days. */
+    private fun loadReminders(box: LinearLayout, token: Int) {
+        val rows = notes.filter {
+            !it.conflict && (isDebtCategory(it.category) || isChequeCategory(it.category))
+        }
+        if (rows.isEmpty()) return
+        Thread {
+            val debtList = ArrayList<Pair<String, BankDebt>>()
+            val chequeList = ArrayList<Pair<String, Cheque>>()
+            try {
+                for (row in rows) {
+                    val versions = NativeVault.show(row.id)
+                    if (versions.size != 1 || versions[0].deleted) continue
+                    val v = versions[0]
+                    if (isChequeCategory(row.category)) {
+                        Cheque.parse(v.title, v.body)?.let { chequeList.add(row.id to it) }
+                    } else {
+                        BankDebt.parse(v.title, v.body)?.let { debtList.add(row.id to it) }
+                    }
+                }
+            } catch (e: Exception) {
+                // The vault was locked while reading; the unlock screen is already showing.
+                return@Thread
+            }
+            val found = findReminders(debtList, chequeList, java.time.LocalDate.now())
+            runOnUiThread {
+                if (token != screenId || found.isEmpty()) return@runOnUiThread
+                box.removeAllViews()
+                box.addView(ui.label(getString(R.string.rem_title), 13f, p.muted), ui.lp(bottom = 4))
+                for (r in found) {
+                    val banner = ui.banner(reminderText(r), danger = r.days < 0)
+                    banner.setOnClickListener {
+                        if (r.kind == RemKind.BANK) debts.openById(r.noteId) else cheques.openById(r.noteId)
+                    }
+                    box.addView(banner, ui.lp(bottom = 8))
+                }
+                box.addView(View(this), ui.lp(height = dp(4)))
+            }
+        }.start()
     }
 
     /** Writes the reserved settings note (creates it the first time). Call off the UI thread. */
@@ -947,13 +1111,14 @@ class NotesActivity : Activity() {
         // The Drafts tile comes first, then the categories in alphabetical order.
         val groups = LinkedHashMap<String, List<NoteRow>>()
         for ((k, v) in notes.groupBy { it.category }) {
-            if (!isDebtCategory(k) && !isPeopleCategory(k)) groups[k] = v
+            if (!isDebtCategory(k) && !isPeopleCategory(k) && !isChequeCategory(k)) groups[k] = v
         }
         for (c in homeSettings.categories) {
             if (groups.keys.none { it.equals(c, ignoreCase = true) }) groups[c] = emptyList()
         }
         groups[DEBT_CATEGORY] = notes.filter { isDebtCategory(it.category) }
         groups[PEOPLE_CATEGORY] = notes.filter { isPeopleCategory(it.category) }
+        groups[CHEQUE_CATEGORY] = notes.filter { isChequeCategory(it.category) }
         val entries = groups.entries.sortedWith(
             compareBy(
                 { homeSettings.pinIndex(it.key).let { i -> if (i < 0) Int.MAX_VALUE else i } },
@@ -981,6 +1146,7 @@ class NotesActivity : Activity() {
                             category == DRAFT_CATEGORY -> displayCategory(category)
                             isDebtCategory(category) -> getString(R.string.bd_title)
                             isPeopleCategory(category) -> getString(R.string.pd_title)
+                            isChequeCategory(category) -> getString(R.string.ch_title)
                             else -> null
                         },
                         pinned = homeSettings.isPinned(category),
@@ -988,6 +1154,7 @@ class NotesActivity : Activity() {
                         when {
                             isDebtCategory(category) -> debts.showList()
                             isPeopleCategory(category) -> people.showList()
+                            isChequeCategory(category) -> cheques.showList()
                             else -> {
                                 openCategory = category
                                 query = ""
@@ -1070,7 +1237,7 @@ class NotesActivity : Activity() {
                 for (id in ids) {
                     val versions = NativeVault.show(id)
                     if (versions.size == 1 && !versions[0].deleted) {
-                        val amount = parseAmount(splitAmount(splitCard(versions[0].body).rest).amount)
+                        val amount = parseAmount(splitAmount(splitCardData(versions[0].body).rest).amount)
                         if (amount != null) found[id] = amount
                     }
                 }
@@ -1186,6 +1353,8 @@ class NotesActivity : Activity() {
             val v = versions[0]
             if (isPeopleCategory(v.category)) {
                 people.openById(id)
+            } else if (isChequeCategory(v.category)) {
+                cheques.openById(id)
             } else if (isDebtCategory(v.category)) {
                 debts.openById(id)
             } else if (v.category == DRAFT_CATEGORY) {
@@ -1199,7 +1368,7 @@ class NotesActivity : Activity() {
     }
 
     /** Opens a draft in the editor as a new note. Saving it removes the draft. */
-    private fun openDraft(id: String, v: Version) {
+    private fun openDraft(id: String, v: Version, scan: ScanResult? = null) {
         val nl = v.body.indexOf('\n')
         val first = if (nl < 0) v.body else v.body.substring(0, nl)
         val hasHeader = first.startsWith(DRAFT_HEADER)
@@ -1214,7 +1383,13 @@ class NotesActivity : Activity() {
             debts.openDraft(id, title, body)
             return
         }
-        showEditor(null, category, title, body, id)
+        if (scan == null) {
+            showEditor(null, category, title, body, id)
+            return
+        }
+        val parts = splitCardData(body)
+        val merged = joinCardData(scan.mergeInto(parts.data), parts.rest)
+        showEditor(null, category, title, merged, id, true)
     }
 
     // ----------------------------------------------------------------- editor
@@ -1233,19 +1408,97 @@ class NotesActivity : Activity() {
         draft: String? = null,
         fromShare: Boolean = false,
     ) {
-        val cardSplit = splitCard(body)
+        val cardSplit = splitCardData(body)
         val split = splitAmount(cardSplit.rest)
         val cat = ui.field(category, getString(R.string.field_category))
         val ttl = ui.field(title, getString(R.string.field_title))
         val amt = ui.field(split.amount, getString(R.string.hint_amount), ltr = true, groupAmount = true)
         val bod = ui.field(split.text, getString(R.string.hint_note), multiline = true)
 
-        // Debit card number: only shown for the cards category, always ASCII digits as 4 groups of 4.
-        val cardField = ui.field(cardSplit.card, "1234 5678 9012 3456", ltr = true)
-        attachCardFormatting(cardField)
+        // Debit card details: only shown for the cards category. The number is always
+        // ASCII digits in four boxes of four.
+        val card0 = cardSplit.data
+        val boxes = CardBoxes(ui, card0.number)
+        val ownerF = ui.field(card0.owner, getString(R.string.field_owner))
+        val expiryF = ui.field(card0.expiry, getString(R.string.field_expiry), ltr = true)
+        val cvvF = ui.field(card0.cvv, getString(R.string.field_cvv2), ltr = true, numeric = true)
+        val shebaF = ui.field(card0.sheba, getString(R.string.field_sheba), ltr = true)
+        val accountF = ui.field(card0.account, getString(R.string.field_account), ltr = true)
+        val bankF = ui.field(card0.bank, getString(R.string.field_bank))
+        fun cardData(): CardData = CardData(
+            boxes.digits,
+            ownerF.text.toString().trim(),
+            expiryF.text.toString().trim(),
+            cvvF.text.toString().trim(),
+            shebaF.text.toString().trim(),
+            accountF.text.toString().trim(),
+            bankF.text.toString().trim(),
+        )
+        val badNumber = ui.label(getString(R.string.card_bad_number), 12f, p.danger)
+        val badSheba = ui.label(getString(R.string.card_bad_sheba), 12f, p.danger)
+        val cardButtons = ui.row()
         val cardBox = ui.column()
         cardBox.addView(ui.label(getString(R.string.field_card_number), 13f, p.muted), ui.lp(bottom = 4))
-        cardBox.addView(cardField, ui.lp(bottom = 16))
+        cardBox.addView(boxes.view, ui.lp(bottom = 4))
+        cardBox.addView(badNumber, ui.lp(bottom = 8))
+        cardBox.addView(ui.label(getString(R.string.field_owner), 13f, p.muted), ui.lp(bottom = 4))
+        cardBox.addView(ownerF, ui.lp(bottom = 12))
+        val twoCols = ui.row().apply { layoutDirection = View.LAYOUT_DIRECTION_LTR }
+        val expiryCol = ui.column()
+        expiryCol.addView(ui.label(getString(R.string.field_expiry), 13f, p.muted), ui.lp(bottom = 4))
+        expiryCol.addView(expiryF, ui.lp())
+        val cvvCol = ui.column()
+        cvvCol.addView(ui.label(getString(R.string.field_cvv2), 13f, p.muted), ui.lp(bottom = 4))
+        cvvCol.addView(cvvF, ui.lp())
+        twoCols.addView(expiryCol, ui.lp(width = 0, weight = 1f, end = 8))
+        twoCols.addView(cvvCol, ui.lp(width = 0, weight = 1f))
+        cardBox.addView(twoCols, ui.lp(bottom = 12))
+        cardBox.addView(ui.label(getString(R.string.field_sheba), 13f, p.muted), ui.lp(bottom = 4))
+        cardBox.addView(shebaF, ui.lp(bottom = 4))
+        cardBox.addView(badSheba, ui.lp(bottom = 8))
+        cardBox.addView(ui.label(getString(R.string.field_account), 13f, p.muted), ui.lp(bottom = 4))
+        cardBox.addView(accountF, ui.lp(bottom = 12))
+        cardBox.addView(ui.label(getString(R.string.field_bank), 13f, p.muted), ui.lp(bottom = 4))
+        cardBox.addView(bankF, ui.lp(bottom = 12))
+        cardButtons.addView(
+            ui.outlineButton(getString(R.string.card_copy)) {
+                val clip = ClipData.newPlainText("card", boxes.digits)
+                if (Build.VERSION.SDK_INT >= 33) {
+                    clip.description.extras = PersistableBundle().apply {
+                        putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                    }
+                }
+                (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
+                toast(getString(R.string.card_copied))
+            },
+            ui.lp(width = 0, weight = 1f, end = 6),
+        )
+        cardButtons.addView(
+            ui.outlineButton(getString(R.string.card_share)) {
+                val text = ownerF.text.toString().trim() + "\n" + formatCard(boxes.digits)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text.trim())
+                }
+                startActivity(Intent.createChooser(send, getString(R.string.card_share_title)))
+            },
+            ui.lp(width = 0, weight = 1f, start = 6),
+        )
+        cardBox.addView(cardButtons, ui.lp(bottom = 16))
+        // Hints, buttons and the bank guess follow the number. Typed text is never overwritten.
+        fun syncCard() {
+            val d = boxes.digits
+            badNumber.visibility = if (d.length == 16 && !isValidLuhn(d)) View.VISIBLE else View.GONE
+            val s = shebaF.text.toString()
+            badSheba.visibility = if (s.isNotBlank() && !isValidSheba(s)) View.VISIBLE else View.GONE
+            cardButtons.visibility = if (d.isNotEmpty()) View.VISIBLE else View.GONE
+            if (bankF.text.isEmpty() && d.length >= 6) {
+                val index = bankIndexForCard(d)
+                val names = resources.getStringArray(R.array.bank_names)
+                if (index != null && index < names.size) bankF.setText(names[index])
+            }
+        }
+        syncCard()
 
         // The amount field only appears for money categories such as expenses and rent.
         val amtBox = ui.column()
@@ -1319,7 +1572,7 @@ class NotesActivity : Activity() {
             ttl.text.toString(),
             amt.text.toString().trim(),
             bod.text.toString(),
-            cardDigits(cardField.text.toString()),
+            joinCardData(cardData(), ""),
         ).joinToString("\u0000")
 
         // Text that came from another app counts as unsaved, so it is kept as a draft.
@@ -1332,7 +1585,7 @@ class NotesActivity : Activity() {
             val t = ttl.text.toString().trim()
             val a = normalizeAmount(amt.text.toString())
             val b = bod.text.toString()
-            val cardNow = cardDigits(cardField.text.toString())
+            val cardNow = cardData()
             try {
                 val current = draftId
                 if (t.isEmpty() && a.isEmpty() && b.isBlank() && cardNow.isEmpty()) {
@@ -1340,7 +1593,7 @@ class NotesActivity : Activity() {
                     if (current != null) NativeVault.delete(current)
                     draftId = null
                 } else {
-                    val text = DRAFT_HEADER + cat.text.toString().trim() + "\n" + joinCard(cardNow, joinAmount(a, b))
+                    val text = DRAFT_HEADER + cat.text.toString().trim() + "\n" + joinCardData(cardNow, joinAmount(a, b))
                     val name = t.ifEmpty { UNTITLED }
                     if (current == null) {
                         draftId = NativeVault.add(DRAFT_CATEGORY, name, text)
@@ -1369,8 +1622,35 @@ class NotesActivity : Activity() {
         ttl.onChanged { schedule() }
         amt.onChanged { schedule() }
         bod.onChanged { schedule() }
+        boxes.onChanged = {
+            syncCard()
+            schedule()
+        }
+        ownerF.onChanged { schedule() }
+        expiryF.onChanged { schedule() }
+        cvvF.onChanged { schedule() }
+        accountF.onChanged { schedule() }
+        bankF.onChanged { schedule() }
+        shebaF.onChanged {
+            syncCard()
+            schedule()
+        }
         // The shared text is saved as a draft soon, even if nothing more is typed.
         if (fromShare) schedule()
+
+        // Scan button: new card notes only. The draft is saved first, because the camera locks the app.
+        if (id == null) {
+            cardBox.addView(
+                ui.outlineButton(getString(R.string.card_scan)) {
+                    flushDraft()
+                    scanDraft = draftId
+                    scanCategory = cat.text.toString().trim()
+                    startScan(this, SCAN_REQUEST)
+                },
+                0,
+                ui.lp(bottom = 12),
+            )
+        }
 
         fun changed(): Boolean =
             fromShare ||
@@ -1378,7 +1658,7 @@ class NotesActivity : Activity() {
                 ttl.text.toString() != title ||
                 normalizeAmount(amt.text.toString()) != normalizeAmount(split.amount) ||
                 bod.text.toString() != split.text ||
-                cardDigits(cardField.text.toString()) != cardDigits(cardSplit.card)
+                cardData() != card0
 
         fun leave() {
             if (!changed()) {
@@ -1410,7 +1690,7 @@ class NotesActivity : Activity() {
             val c = cat.text.toString().trim()
             val t = ttl.text.toString().trim()
             val a = normalizeAmount(amt.text.toString())
-            val b = joinCard(cardField.text.toString(), joinAmount(a, bod.text.toString()))
+            val b = joinCardData(cardData(), joinAmount(a, bod.text.toString()))
             if (c.isEmpty() || t.isEmpty()) {
                 toast(getString(R.string.category_title_required))
                 return
@@ -1421,6 +1701,10 @@ class NotesActivity : Activity() {
             }
             if (isDebtCategory(c)) {
                 toast(getString(R.string.bd_reserved, Lang.isolate(DEBT_CATEGORY)))
+                return
+            }
+            if (isChequeCategory(c)) {
+                toast(getString(R.string.ch_reserved, Lang.isolate(CHEQUE_CATEGORY)))
                 return
             }
             if (isPeopleCategory(c)) {
@@ -1492,7 +1776,10 @@ class NotesActivity : Activity() {
         col.addView(cat, ui.lp())
 
         val suggestions = (resources.getStringArray(R.array.suggested_categories).toList() + notes.map { it.category })
-            .filter { it.isNotEmpty() && it != DRAFT_CATEGORY && !isDebtCategory(it) && !isPeopleCategory(it) }
+            .filter {
+                it.isNotEmpty() && it != DRAFT_CATEGORY && !isDebtCategory(it) &&
+                    !isPeopleCategory(it) && !isChequeCategory(it)
+            }
             .distinct()
         val chipScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
         val chipRow = ui.row()
