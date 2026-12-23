@@ -30,7 +30,7 @@ Secure Notes keeps your notes, cards, receipts and to-dos in an encrypted vault 
 - Long press a tile to pin it or unpin it. Pinned tiles come first, in the order you pinned them.
 - The gear button opens Settings and the About page, which shows the author's GitHub profile.
 - Tap a tile to see its notes. The search box searches titles and categories of all notes.
-- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian: «یادداشت سریع»). You can change the category before you save. Inside a category the + button starts with that category filled in.
+- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian: «یادداشت سریع»). An older "Fast notes" tile is shown with the Persian name too and is reused. You can change the category before you save. Inside a category the + button starts with that category filled in.
 
 ## Notes and categories
 
@@ -43,7 +43,7 @@ Secure Notes keeps your notes, cards, receipts and to-dos in an encrypted vault 
 
 In money categories (expenses, receipts, rent and their Persian names) a note has an Amount field. The category screen shows the total of all notes, or of the notes that match the search. Notes without an amount, and notes in conflict, are not counted. Persian digits are understood. While you type an amount, the digits are grouped in threes (for example 1,250,000, or with the Persian separator when you type Persian digits). The vault keeps the plain number.
 
-In the category "cards" a note has a Card number field. It is shown as 4 groups of 4 digits and is always saved with English digits, even if you type Persian digits.
+A card number is always saved with English digits, even if you type Persian digits (see "Card details, scan, copy and share").
 
 For receipts of payments made for other people: write one note per receipt, put what you paid in Amount, and write who it was for in the note.
 
@@ -56,10 +56,10 @@ For receipts of payments made for other people: write one note per receipt, put 
 
 ## Card details, scan, copy and share
 
-- In the category "cards" a note has the card number in four boxes of four digits, the owner name, expiry (MM/YY), CVV2, Sheba, account number and bank. The bank is suggested from the first digits of the number, and you can change it.
+- In the category "cards" (in Persian: «کارت‌ها») a note has the card number in four boxes of four digits, the owner name, expiry (MM/YY), CVV2, Sheba, account number and bank. The bank is suggested from the first digits of the number, and you can change it.
 - A wrong card number or Sheba shows a red hint, but you can still save.
 - "Copy card number" copies the 16 digits. "Share card" sends the owner name and the number only. CVV2, Sheba and account number are never shared. The clipboard is not cleared by the app.
-- "Scan card with camera" (new card notes only) opens the phone's camera. The text is read on the phone, the photo is deleted at once, and nothing is stored but text. After you unlock again the form opens with the fields it could read; check every field. It reads English digits only, and owner name and CVV2 are best guesses. If nothing is read, fill the fields by hand.
+- "Scan card with camera" (new card notes only) opens the phone's camera. The app uses your phone's camera app, so it asks for no camera permission. The text is read on the phone, the photo is deleted at once, and nothing is stored but text. After you unlock again the form opens with the fields it could read; check every field. It reads English digits only, and owner name and CVV2 are best guesses. If nothing is read, fill the fields by hand.
 - "Export this category" leaves the CVV2 out of the exported file.
 
 ## Sharing a receipt into the app
