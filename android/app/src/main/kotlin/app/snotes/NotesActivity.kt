@@ -254,6 +254,7 @@ class NotesActivity : Activity() {
     private fun displayCategory(category: String): String = when {
         category.isEmpty() -> getString(R.string.uncategorized)
         category == DRAFT_CATEGORY -> getString(R.string.drafts)
+        isFastCategory(category) -> getString(R.string.fast_category)
         else -> category
     }
 
@@ -989,7 +990,13 @@ class NotesActivity : Activity() {
         host = ui.column()
         col.addView(host, ui.lp())
         fillHome()
-        show(screen(col) { showEditor(null, getString(R.string.fast_category), "", "") })
+        show(
+            screen(col) {
+                val fast = notes.firstOrNull { isFastCategory(it.category) }?.category
+                    ?: getString(R.string.fast_category)
+                showEditor(null, fast, "", "")
+            },
+        )
         loadReminders(reminderBox, screenId)
     }
 
@@ -1144,6 +1151,7 @@ class NotesActivity : Activity() {
                         e.value.count { it.conflict },
                         displayName = when {
                             category == DRAFT_CATEGORY -> displayCategory(category)
+                            isFastCategory(category) -> displayCategory(category)
                             isDebtCategory(category) -> getString(R.string.bd_title)
                             isPeopleCategory(category) -> getString(R.string.pd_title)
                             isChequeCategory(category) -> getString(R.string.ch_title)

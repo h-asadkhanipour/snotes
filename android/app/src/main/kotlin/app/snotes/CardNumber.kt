@@ -9,8 +9,13 @@ const val CARD_PREFIX = "Card: "
 
 private const val CARD_DIGITS = 16
 
-/** True for the category that holds debit cards. */
-fun isCardCategory(name: String): Boolean = name.trim().lowercase() == "cards"
+private val CARD_CATEGORY_NAMES = setOf(
+    "cards", "card", "credit cards", "credit card",
+    "کارت", "کارت\u200cها", "کارتها",
+)
+
+/** True for the category that holds debit cards, in English or Persian. */
+fun isCardCategory(name: String): Boolean = name.trim().lowercase() in CARD_CATEGORY_NAMES
 
 /** Keeps only digits, as ASCII, at most 16. Persian and Arabic-Indic digits are converted. */
 fun cardDigits(input: String): String {

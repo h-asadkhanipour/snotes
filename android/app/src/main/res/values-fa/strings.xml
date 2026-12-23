@@ -322,6 +322,8 @@
     <string name="ch_name_pay">پرداخت به (شخص)</string>
     <string name="ch_name_get">دریافت از (شخص)</string>
     <string name="ch_amount">مبلغ چک</string>
+    <string name="ch_due_date">تاریخ سررسید (%1$s)</string>
+    <string name="ch_due">سررسید: %1$s</string>
     <string name="ch_number">شماره چک (اختیاری)</string>
     <string name="ch_bank">بانک (اختیاری)</string>
     <string name="ch_note">توضیح (اختیاری)</string>

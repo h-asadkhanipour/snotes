@@ -322,6 +322,8 @@
     <string name="ch_name_pay">Pay to (person)</string>
     <string name="ch_name_get">Received from (person)</string>
     <string name="ch_amount">Cheque amount</string>
+    <string name="ch_due_date">Due date (%1$s)</string>
+    <string name="ch_due">Due: %1$s</string>
     <string name="ch_number">Cheque number (optional)</string>
     <string name="ch_bank">Bank (optional)</string>
     <string name="ch_note">Note (optional)</string>
@@ -338,6 +340,7 @@
     <string name="ch_err_amount">The amount must be a number above zero</string>
     <string name="ch_err_date">The due date is not a valid date</string>
     <string name="ch_reserved">\"%1$s\" is reserved for Cheques. Choose another category.</string>
+    <string name="ch_unreadable_msg">This cheque note cannot be read. Delete it?</string>
     <string-array name="bank_names">
         <item>Melli</item>
         <item>Mellat</item>

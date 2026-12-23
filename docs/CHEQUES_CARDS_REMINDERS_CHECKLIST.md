@@ -1,6 +1,6 @@
 # Cheques, card details and scan, reminders, Persian fast note checklist
 
-**Status: IN PROGRESS. Round 1 done (config, build, workflow, Persian fast note). Round 2 done (pure card logic `CardFields.kt`, `CardScan.kt` and their tests). Round 3 done (pure logic: `BankBins.kt`, `Cheque.kt`, `Reminders.kt`, their tests, `bank_names` strings). Round 4 done (all new strings in both languages, `numeric` in `Ui.field`, `CardBoxes.kt` and its test `CardBoxesTest.kt`). Round 5 done (Cheques: `DatePickerRow.kt`, `ChequesScreen.kt`, wiring in `NotesActivity.kt`). Round 6 done (card editor fields in four boxes, copy, share, CVV2 left out of category export, `loadAmounts`). Round 7 done (scan: `CardOcr.kt`, manifest provider, scan button, `onActivityResult`, `takeScan` in `openList`; written but not built or tested yet). Round 8 done (reminders on the home screen: `reminderBox`, `loadReminders`, `reminderText`; written but not built or tested yet). Round 9 done (docs: `android/README.md`, `docs/USAGE.md`, `docs/USAGE.fa.md`). Round 10 done (docs: `README.md`, `docs/DEVELOPER_GUIDE.md`, `secure-notes-plan.md`). Build state: commit `6a4aa92` (rounds 1 to 10) is green on GitHub (`CI` and `Android APK`, including string keys, unit tests and the permission check). It was also built locally on Fedora (unit tests pass) and installed and launched on the emulator `snotes_api34`. Still open: the manual checks (see Verification, none done yet), fixes found by them, release. No decision is open.**
+**Status: IN PROGRESS. Round 1 done (config, build, workflow, Persian fast note). Round 2 done (pure card logic `CardFields.kt`, `CardScan.kt` and their tests). Round 3 done (pure logic: `BankBins.kt`, `Cheque.kt`, `Reminders.kt`, their tests, `bank_names` strings). Round 4 done (all new strings in both languages, `numeric` in `Ui.field`, `CardBoxes.kt` and its test `CardBoxesTest.kt`). Round 5 done (Cheques: `DatePickerRow.kt`, `ChequesScreen.kt`, wiring in `NotesActivity.kt`). Round 6 done (card editor fields in four boxes, copy, share, CVV2 left out of category export, `loadAmounts`). Round 7 done (scan: `CardOcr.kt`, manifest provider, scan button, `onActivityResult`, `takeScan` in `openList`; written but not built or tested yet). Round 8 done (reminders on the home screen: `reminderBox`, `loadReminders`, `reminderText`; written but not built or tested yet). Round 9 done (docs: `android/README.md`, `docs/USAGE.md`, `docs/USAGE.fa.md`). Round 10 done (docs: `README.md`, `docs/DEVELOPER_GUIDE.md`, `secure-notes-plan.md`). Build state: commit `6a4aa92` (rounds 1 to 10) is green on GitHub (`CI` and `Android APK`, including string keys, unit tests and the permission check). It was also built locally on Fedora (unit tests pass) and installed and launched on the emulator `snotes_api34`. Release 0.8.0 is being published before the manual checks (D17). Still open: publishing v0.8.0, then the manual checks (see Verification, none done yet) and fixes found by them, which ship as 0.8.1 (D17). Status once 0.8.0 is out: "0.8.0 released, manual review pending" (D18). No decision is open.**
 
 **Goal:** a Cheques section (cheques I must pay and cheques others must pay me), in-app reminders for bank loans and cheques (3 days before to 3 days after the due date), full debit card details with a card-number scan and copy/share, and the Persian name «یادداشت سریع» for the fast note.
 
@@ -46,7 +46,11 @@ Out of scope (deliberately not touched):
 - [x] D13: UI/UX refinement - default (change if you disagree): not part of this checklist; it becomes its own task, audited page by page after this one.
 - [x] D14: checks on typed card data - default (change if you disagree): a wrong card number checksum (Luhn) or a wrong Sheba (length or checksum) shows a red hint under the field, but never blocks saving.
 - [x] D15: cheque form drafts - default (change if you disagree): no draft for the cheque form (bank debts and ordinary notes keep theirs).
-- [x] D16: version - default (change if you disagree): release `0.8.0` (new features), after the phone and emulator checks.
+- [x] D16: version - default (change if you disagree): release `0.8.0` (new features). Timing changed by D17.
+- [x] D17: release order - chosen: "1 a", publish `0.8.0` now, do the manual emulator and phone checks on the published build, and ship fixes as `0.8.1`.
+- [x] D18: items only the owner can verify - chosen: "2 a", the manual checks and the open risks stay unticked until they are really checked; after publishing, the status line says "0.8.0 released, manual review pending".
+
+- [x] D19: fast note category - default (change if you disagree): the tile and header show «یادداشت سریع» in Persian (and "Fast notes" in English) for both stored names; the plus reuses the existing fast-note category if one exists, so no second tile appears. Old notes are not renamed or merged.
 
 ## Open decisions
 
@@ -135,7 +139,11 @@ All Kotlin paths are under `android/app/src/main/kotlin/app/snotes/`, tests unde
 
 ### Release
 
-- [ ] After the manual checks: set `version = "0.8.0"` in `Cargo.toml`, run `cargo update --workspace --offline`, commit and push, wait for green `CI` and `Android APK`, tag `v0.8.0`, watch `release.yml` (see `RELEASING.md`). The owner installs the APK himself.
+- [ ] Release 0.8.0 before the manual checks (D17): set `version = "0.8.0"` in `Cargo.toml`, run `cargo update --workspace --offline`, commit and push, wait for green `CI` and `Android APK`, tag `v0.8.0`, watch `release.yml` (see `RELEASING.md`). The owner installs the APK himself.
+- [ ] Review of 0.8.0 found: the card fields, copy, share and Scan button never appeared in the Persian app, because `isCardCategory` only matched `cards` while the Persian suggestion is «کارت‌ها». Fixed in `CardNumber.kt` (English and Persian names, same list as the tile icon). Written, not yet built or tested; add a test for it in `CardNumberTest.kt`.
+- [ ] Review of 0.8.0 found: an existing "Fast notes" tile stayed English in the Persian app. Fixed with `isFastCategory` in `HomeSettings.kt` and the display name in `NotesActivity.kt` (D19). Written, not yet built or tested.
+- [ ] Also in 0.8.1: cheque screens used the Bank Debts strings for the due date; they now use `ch_due` and `ch_due_date`, and the name field hint follows the direction.
+- [ ] After the manual checks: fix every problem they find and release it as `0.8.1` the same way (D17). Version bumped to 0.8.1 in `Cargo.toml`; tag `v0.8.1` only after green `CI` and `Android APK`.
 
 ## Local build and emulator (Fedora PC)
 
@@ -149,7 +157,7 @@ The rule in `docs/DEVELOPER_GUIDE.md` against local builds is about the phone (T
 
 ## Verification
 
-Next session: do the manual checks below on the emulator, then on the phone, and report what looks wrong.
+After 0.8.0 is published (D17): do the manual checks below on the emulator, then on the phone, and report what looks wrong. Fixes ship as 0.8.1.
 
 - Push, then `gh run list --workflow android-apk.yml --limit 2` and `gh run watch <run id> --exit-status`: green, including the string-key check, `testDebugUnitTest` (all new tests) and the new permission check (no INTERNET, no CAMERA).
 - `CI` run green too (no Rust change, so it must stay green).

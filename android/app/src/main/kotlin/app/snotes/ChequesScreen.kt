@@ -159,7 +159,7 @@ class ChequesScreen(private val a: NotesActivity) {
         if (c != null) {
             card.addView(ui.label(wayText(c.way), 14f, p.muted), ui.lp(top = 4))
             card.addView(ui.label(money(c.amount), 16f, bold = true), ui.lp(top = 2))
-            card.addView(ui.label(a.getString(R.string.bd_next_due, dateText(c)), 14f, p.muted), ui.lp(top = 2))
+            card.addView(ui.label(a.getString(R.string.ch_due, dateText(c)), 14f, p.muted), ui.lp(top = 2))
         }
         ui.ripple(card, 16)
         card.setOnClickListener {
@@ -182,7 +182,7 @@ class ChequesScreen(private val a: NotesActivity) {
         val summary = ui.card()
         summary.addView(ui.label(wayText(c.way), 14f, p.muted))
         summary.addView(ui.label(money(c.amount), 26f, p.primary, bold = true), ui.lp(top = 4))
-        summary.addView(ui.label(a.getString(R.string.bd_next_due, dateText(c)), 15f), ui.lp(top = 8))
+        summary.addView(ui.label(a.getString(R.string.ch_due, dateText(c)), 15f), ui.lp(top = 8))
         if (c.done) {
             summary.addView(ui.label(a.getString(R.string.ch_done) + " ✓", 15f, p.primary, bold = true), ui.lp(top = 4))
         } else if (c.isOverdue(LocalDate.now())) {
@@ -251,7 +251,9 @@ class ChequesScreen(private val a: NotesActivity) {
         val nameLabel: TextView = ui.label("", 13f, p.muted)
         val wayRow = ui.column()
         fun paintWay() {
-            nameLabel.text = a.getString(if (way == Way.OWE) R.string.ch_name_pay else R.string.ch_name_get)
+            val nameHint = if (way == Way.OWE) R.string.ch_name_pay else R.string.ch_name_get
+            nameLabel.text = a.getString(nameHint)
+            name.hint = a.getString(nameHint)
             wayRow.removeAllViews()
             wayRow.addView(
                 ui.chip(a.getString(R.string.ch_way_pay), way == Way.OWE, p.primary) {
@@ -325,7 +327,7 @@ class ChequesScreen(private val a: NotesActivity) {
         col.addView(ui.label(a.getString(R.string.ch_amount), 13f, p.muted), ui.lp(bottom = 4))
         col.addView(amount, ui.lp(bottom = 16))
         val calName = a.getString(if (cal == CalKind.JALALI) R.string.bd_cal_jalali else R.string.bd_cal_gregorian)
-        col.addView(ui.label(a.getString(R.string.bd_first_due, calName), 13f, p.muted), ui.lp(bottom = 4))
+        col.addView(ui.label(a.getString(R.string.ch_due_date, calName), 13f, p.muted), ui.lp(bottom = 4))
         col.addView(picker.view, ui.lp(bottom = 16))
         col.addView(ui.label(a.getString(R.string.ch_number), 13f, p.muted), ui.lp(bottom = 4))
         col.addView(number, ui.lp(bottom = 16))

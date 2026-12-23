@@ -6,6 +6,10 @@ const val SETTINGS_CATEGORY = "app settings"
 /** Category of notes made with the plus button on the home screen. */
 const val FAST_CATEGORY = "Fast notes"
 
+/** True for the fast-note category in either language. */
+fun isFastCategory(category: String): Boolean =
+    category.trim().lowercase() in setOf(FAST_CATEGORY.lowercase(), "یادداشت سریع")
+
 fun isSettingsCategory(category: String): Boolean = category.trim().lowercase() == SETTINGS_CATEGORY
 
 private const val KEY_PIN = "pin"
