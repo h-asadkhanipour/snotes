@@ -340,6 +340,7 @@
     <string name="ch_err_amount">مبلغ باید عددی بزرگ&#8204;تر از صفر باشد</string>
     <string name="ch_err_date">تاریخ سررسید معتبر نیست</string>
     <string name="ch_reserved">«%1$s» برای چک&#8204;ها رزرو شده است. دسته دیگری انتخاب کنید.</string>
+    <string name="ch_unreadable_msg">این یادداشت چک خوانده نمی&#8204;شود. حذف شود؟</string>
     <string-array name="bank_names">
         <item>ملی</item>
         <item>ملت</item>

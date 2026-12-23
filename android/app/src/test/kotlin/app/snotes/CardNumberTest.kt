@@ -55,6 +55,8 @@ class CardNumberTest {
     fun cardCategoryIsRecognised() {
         assertTrue(isCardCategory("cards"))
         assertTrue(isCardCategory("  Cards "))
+        assertTrue(isCardCategory("کارت\u200cها"))
+        assertTrue(isCardCategory("کارت"))
         assertFalse(isCardCategory("receipts"))
     }
 }
