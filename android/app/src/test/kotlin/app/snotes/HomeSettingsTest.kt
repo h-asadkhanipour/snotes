@@ -40,4 +40,11 @@ class HomeSettingsTest {
         assertEquals(listOf("todo"), s.categories)
         assertTrue(s.withoutCategory("Todo").categories.isEmpty())
     }
+
+    @Test
+    fun removingCategoryAlsoRemovesItsPin() {
+        val s = HomeSettings().withCategory("todo").withPin("todo", true).withoutCategory("TODO")
+        assertTrue(s.categories.isEmpty())
+        assertFalse(s.isPinned("todo"))
+    }
 }

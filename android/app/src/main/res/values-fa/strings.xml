@@ -135,6 +135,9 @@
     <string name="delete_note">حذف یادداشت</string>
     <string name="delete_draft">حذف پیش&#8204;نویس</string>
     <string name="delete_draft_confirm">این پیش&#8204;نویس حذف شود؟</string>
+    <string name="delete_empty_category">حذف دستهٔ خالی</string>
+    <string name="delete_empty_category_confirm">این دستهٔ خالی و کاشی آن از صفحهٔ اصلی حذف شود؟</string>
+    <string name="category_not_empty">این دسته دیگر خالی نیست.</string>
     <string name="delete">حذف</string>
     <string name="delete_note_confirm">این یادداشت حذف شود؟ دستگاه&#8204;های دیگر شما نیز پس از همگام&#8204;سازی آن را حذف می&#8204;کنند.</string>
     <string name="conflict_title">تداخل</string>
@@ -142,13 +145,6 @@
     <string name="version_edit">نسخه %1$s · ویرایش شماره %2$s</string>
     <string name="deleted_marker">(حذف شده)</string>
     <string name="keep_this_version">نگه داشتن این نسخه</string>
-    <string-array name="suggested_categories">
-        <item>کارت&#8204;ها</item>
-        <item>هزینه&#8204;ها</item>
-        <item>رسیدها</item>
-        <item>اجاره</item>
-        <item>لیست کارها</item>
-    </string-array>
     <string name="export_no_title">(بدون عنوان)</string>
     <string name="export_category_line">دسته: %1$s</string>
     <string name="export_amount_line">مبلغ: %1$s</string>
@@ -374,4 +370,77 @@
         <item>نور</item>
         <item>مهر اقتصاد</item>
     </string-array>
+    <string name="inv_title">صورتحساب‌ها</string>
+    <string name="inv_detail_title">صورتحساب</string>
+    <string name="inv_form_title">صورتحساب فروش کالا و خدمات</string>
+    <string name="inv_search_hint">جستجو بر اساس خریدار یا شماره سریال</string>
+    <string name="inv_filter_all">همه</string>
+    <string name="inv_filter_today">امروز</string>
+    <string name="inv_filter_month">این ماه</string>
+    <string name="inv_empty_title">هنوز صورتحسابی نیست</string>
+    <string name="inv_empty_hint">برای ساخت اولین صورتحساب روی + بزنید.</string>
+    <string name="inv_serial_date">شماره سریال %1$s · %2$s</string>
+    <string name="inv_seller_profile">پروفایل فروشنده</string>
+    <string name="inv_seller_name">نام فروشنده</string>
+    <string name="inv_buyer_name">نام خریدار</string>
+    <string name="inv_economic_code">کد اقتصادی</string>
+    <string name="inv_national_id">شناسه ملی / شماره ثبت</string>
+    <string name="inv_province">استان</string>
+    <string name="inv_city">شهر</string>
+    <string name="inv_postal_code">کد پستی ده&#8204;رقمی</string>
+    <string name="inv_address">نشانی</string>
+    <string name="inv_phone">تلفن</string>
+    <string name="inv_err_seller_name">نام فروشنده را وارد کنید</string>
+    <string name="inv_reserved">«%1$s» برای صورتحساب‌ها رزرو شده است. دسته دیگری انتخاب کنید.</string>
+    <string name="inv_serial">شماره سریال</string>
+    <string name="inv_date">تاریخ صورتحساب</string>
+    <string name="inv_seller">فروشنده</string>
+    <string name="inv_buyer">خریدار</string>
+    <string name="inv_buyer_details">اطلاعات خریدار</string>
+    <string name="inv_items">اقلام</string>
+    <string name="inv_line_item">ردیف کالا یا خدمت</string>
+    <string name="inv_description">شرح کالا یا خدمت</string>
+    <string name="inv_quantity">تعداد / مقدار</string>
+    <string name="inv_unit_price">قیمت واحد (ریال)</string>
+    <string name="inv_product_code">کد کالا</string>
+    <string name="inv_unit">واحد اندازه‌گیری</string>
+    <string name="inv_discount">تخفیف (درصد)</string>
+    <string name="inv_tax">مالیات و عوارض (درصد)</string>
+    <string name="inv_remove">حذف ردیف</string>
+    <string name="inv_add_item">افزودن ردیف</string>
+    <string name="inv_more_details">جزئیات بیشتر</string>
+    <string name="inv_payment">نوع پرداخت</string>
+    <string name="inv_payment_cash">نقدی</string>
+    <string name="inv_payment_non_cash">غیرنقدی</string>
+    <string name="inv_payment_terms">شرایط پرداخت: %1$s</string>
+    <string name="inv_notes">توضیحات</string>
+    <string name="inv_grand_total">جمع کل صورتحساب</string>
+    <string name="inv_line_total">مبلغ کل ردیف</string>
+    <string name="inv_discount_total">جمع تخفیف</string>
+    <string name="inv_after_discount">مبلغ پس از تخفیف</string>
+    <string name="inv_tax_total">مالیات و عوارض</string>
+    <string name="inv_form_new">صورتحساب جدید</string>
+    <string name="inv_form_edit">ویرایش صورتحساب</string>
+    <string name="inv_err_buyer">نام خریدار را وارد کنید</string>
+    <string name="inv_err_date">یک تاریخ معتبر برای صورتحساب انتخاب کنید</string>
+    <string name="inv_err_item">حداقل یک ردیف معتبر کالا یا خدمت اضافه کنید</string>
+    <string name="inv_col_row">ردیف</string>
+    <string name="inv_col_code">کد</string>
+    <string name="inv_col_description">شرح کالا / خدمات</string>
+    <string name="inv_col_quantity">تعداد</string>
+    <string name="inv_col_unit">واحد</string>
+    <string name="inv_col_price">فی</string>
+    <string name="inv_col_total">مبلغ کل</string>
+    <string name="inv_col_discount">تخفیف</string>
+    <string name="inv_col_after">پس از تخفیف</string>
+    <string name="inv_col_tax">مالیات</string>
+    <string name="inv_col_grand">جمع کل</string>
+    <string name="inv_buyer_signature">مهر و امضاء خریدار</string>
+    <string name="inv_seller_signature">مهر و امضاء فروشنده</string>
+    <string name="inv_pdf">برون&#8204;بری PDF</string>
+    <string name="inv_duplicate">تکثیر</string>
+    <string name="inv_delete">حذف صورتحساب</string>
+    <string name="inv_delete_confirm">این صورتحساب حذف شود؟ روی دستگاه‌های همگام‌شده نیز حذف می‌شود.</string>
+    <string name="inv_rial">Rial</string>
+    <string name="inv_rial_fa">ریال</string>
 </resources>

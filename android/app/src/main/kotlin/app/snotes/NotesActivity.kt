@@ -103,6 +103,7 @@ class NotesActivity : Activity() {
     internal val debts by lazy { DebtsScreen(this) }
     internal val people by lazy { PeopleScreen(this) }
     internal val cheques by lazy { ChequesScreen(this) }
+    internal val invoices by lazy { InvoicesScreen(this) }
 
     private var busy = false
     internal var onBack: (() -> Unit)? = null
@@ -514,6 +515,7 @@ class NotesActivity : Activity() {
                     isDebtCategory(name) -> toast(getString(R.string.bd_reserved, Lang.isolate(DEBT_CATEGORY)))
                     isPeopleCategory(name) -> toast(getString(R.string.pd_reserved, Lang.isolate(PEOPLE_CATEGORY)))
                     isChequeCategory(name) -> toast(getString(R.string.ch_reserved, Lang.isolate(CHEQUE_CATEGORY)))
+                    isInvoiceCategory(name) -> toast(getString(R.string.inv_reserved, Lang.isolate(INVOICE_CATEGORY)))
                     isSettingsCategory(name) -> toast(getString(R.string.reserved_settings, Lang.isolate(SETTINGS_CATEGORY)))
                     else -> {
                         val existing = notes.firstOrNull { it.category.equals(name, ignoreCase = true) }?.category
@@ -574,6 +576,8 @@ class NotesActivity : Activity() {
                 }
             }
         }
+        items.add(getString(R.string.inv_seller_profile))
+        actions.add { invoices.showSellerProfile { showBrowse() } }
         items.add(getString(R.string.language))
         actions.add { showLanguagePicker { showBrowse() } }
         items.add(getString(R.string.about))
@@ -1068,7 +1072,7 @@ class NotesActivity : Activity() {
     }
 
     /** Writes the reserved settings note (creates it the first time). Call off the UI thread. */
-    private fun writeSettings(s: HomeSettings) {
+    internal fun writeSettings(s: HomeSettings) {
         val row = settingsRow
         if (row == null) {
             val id = NativeVault.add(SETTINGS_CATEGORY, "settings", s.toBody())
@@ -1118,7 +1122,7 @@ class NotesActivity : Activity() {
         // The Drafts tile comes first, then the categories in alphabetical order.
         val groups = LinkedHashMap<String, List<NoteRow>>()
         for ((k, v) in notes.groupBy { it.category }) {
-            if (!isDebtCategory(k) && !isPeopleCategory(k) && !isChequeCategory(k)) groups[k] = v
+            if (!isDebtCategory(k) && !isPeopleCategory(k) && !isChequeCategory(k) && !isInvoiceCategory(k)) groups[k] = v
         }
         for (c in homeSettings.categories) {
             if (groups.keys.none { it.equals(c, ignoreCase = true) }) groups[c] = emptyList()
@@ -1126,6 +1130,7 @@ class NotesActivity : Activity() {
         groups[DEBT_CATEGORY] = notes.filter { isDebtCategory(it.category) }
         groups[PEOPLE_CATEGORY] = notes.filter { isPeopleCategory(it.category) }
         groups[CHEQUE_CATEGORY] = notes.filter { isChequeCategory(it.category) }
+        groups[INVOICE_CATEGORY] = notes.filter { isInvoiceCategory(it.category) }
         val entries = groups.entries.sortedWith(
             compareBy(
                 { homeSettings.pinIndex(it.key).let { i -> if (i < 0) Int.MAX_VALUE else i } },
@@ -1155,6 +1160,7 @@ class NotesActivity : Activity() {
                             isDebtCategory(category) -> getString(R.string.bd_title)
                             isPeopleCategory(category) -> getString(R.string.pd_title)
                             isChequeCategory(category) -> getString(R.string.ch_title)
+                            isInvoiceCategory(category) -> getString(R.string.inv_title)
                             else -> null
                         },
                         pinned = homeSettings.isPinned(category),
@@ -1163,6 +1169,7 @@ class NotesActivity : Activity() {
                             isDebtCategory(category) -> debts.showList()
                             isPeopleCategory(category) -> people.showList()
                             isChequeCategory(category) -> cheques.showList()
+                            isInvoiceCategory(category) -> invoices.showList()
                             else -> {
                                 openCategory = category
                                 query = ""
@@ -1227,6 +1234,41 @@ class NotesActivity : Activity() {
             },
             ui.lp(bottom = 12),
         )
+        if (
+            inCat.isEmpty() &&
+            homeSettings.categories.any { it.equals(cat, ignoreCase = true) } &&
+            cat != DRAFT_CATEGORY &&
+            !isDebtCategory(cat) &&
+            !isPeopleCategory(cat) &&
+            !isChequeCategory(cat) &&
+            !isSettingsCategory(cat)
+        ) {
+            col.addView(
+                ui.dangerButton(getString(R.string.delete_empty_category)) {
+                    AlertDialog.Builder(this)
+                        .setMessage(getString(R.string.delete_empty_category_confirm))
+                        .setPositiveButton(getString(R.string.delete)) { _, _ ->
+                            val notEmptyMessage = getString(R.string.category_not_empty)
+                            inBackground(
+                                work = {
+                                    if (NativeVault.list().any { it.category.equals(cat, ignoreCase = true) }) {
+                                        throw VaultException(notEmptyMessage)
+                                    }
+                                    writeSettings(homeSettings.withoutCategory(cat))
+                                    Unit
+                                },
+                                done = {
+                                    openCategory = null
+                                    showHome("")
+                                },
+                            )
+                        }
+                        .setNegativeButton(getString(R.string.cancel), null)
+                        .show()
+                },
+                ui.lp(bottom = 12),
+            )
+        }
         col.addView(searchField { fillCategory(inCat) }, ui.lp(bottom = 12))
 
         host = ui.column()
@@ -1365,6 +1407,8 @@ class NotesActivity : Activity() {
                 cheques.openById(id)
             } else if (isDebtCategory(v.category)) {
                 debts.openById(id)
+            } else if (isInvoiceCategory(v.category)) {
+                invoices.openById(id)
             } else if (v.category == DRAFT_CATEGORY) {
                 openDraft(id, v)
             } else {
@@ -1419,6 +1463,7 @@ class NotesActivity : Activity() {
         val cardSplit = splitCardData(body)
         val split = splitAmount(cardSplit.rest)
         val cat = ui.field(category, getString(R.string.field_category))
+        cat.isEnabled = id == null
         val ttl = ui.field(title, getString(R.string.field_title))
         val amt = ui.field(split.amount, getString(R.string.hint_amount), ltr = true, groupAmount = true)
         val bod = ui.field(split.text, getString(R.string.hint_note), multiline = true)
@@ -1780,28 +1825,10 @@ class NotesActivity : Activity() {
         col.addView(header, ui.lp(bottom = 16))
         col.addView(ui.label(heading, 28f, bold = true), ui.lp(bottom = 16))
 
-        col.addView(ui.label(getString(R.string.field_category), 13f, p.muted), ui.lp(bottom = 4))
-        col.addView(cat, ui.lp())
-
-        val suggestions = (resources.getStringArray(R.array.suggested_categories).toList() + notes.map { it.category })
-            .filter {
-                it.isNotEmpty() && it != DRAFT_CATEGORY && !isDebtCategory(it) &&
-                    !isPeopleCategory(it) && !isChequeCategory(it)
-            }
-            .distinct()
-        val chipScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
-        val chipRow = ui.row()
-        for (s in suggestions) {
-            chipRow.addView(
-                ui.chip(s, false, p.accentFor(s)) {
-                    cat.setText(s)
-                    cat.setSelection(s.length)
-                },
-                ui.lp(width = WRAP, end = 8),
-            )
+        if (id == null) {
+            col.addView(ui.label(getString(R.string.field_category), 13f, p.muted), ui.lp(bottom = 4))
+            col.addView(cat, ui.lp(bottom = 16))
         }
-        chipScroll.addView(chipRow, FrameLayout.LayoutParams(WRAP, WRAP))
-        col.addView(chipScroll, ui.lp(top = 8, bottom = 16))
 
         col.addView(ui.label(getString(R.string.field_title), 13f, p.muted), ui.lp(bottom = 4))
         col.addView(ttl, ui.lp(bottom = 16))

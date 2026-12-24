@@ -98,7 +98,7 @@ When you pay in an online payment app or gateway and tap its Share button, "Secu
 ## Using the app
 
 - Home screen: one tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. Tap a tile to see its notes. The search box on the home screen searches all notes. The Bank Debts, People debts and Cheques tiles are in the same grid and are always shown. Long press a tile to pin or unpin it; pinned tiles come first.
-- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian «یادداشت سریع»; the name follows the app language when the button is pressed, and old notes keep their own tile), and you can change the category before saving. Inside a category it starts with that category filled in.
+- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian «یادداشت سریع»; the name follows the app language when the button is pressed, and old notes keep their own tile), and you can choose its category before saving. Inside a category it starts with that category filled in. Saved notes keep their category when edited.
 - First start: enter a passphrase twice and tap "Create vault". Folder and device name are under "Vault folder & device".
 - The default folder is private to the app, so nothing else can read it, and Syncthing cannot see it either.
 - To sync with Syncthing, use a folder that Syncthing shares, for example `/storage/emulated/0/SecureNotes`. Android then asks for "All files access" for this app; allow it and tap the button again.
@@ -110,7 +110,7 @@ When you pay in an online payment app or gateway and tap its Share button, "Secu
 
 ## New categories
 
-Tap "New category" on the home screen, type a name, and write the first note. A category appears on the home screen when you save its first note, and its tile stays when its last note is deleted. Pins and the list of such categories are kept in one reserved encrypted note in the category `app settings`, which is hidden from the screens, so category names stay inside the encrypted vault and the vault format does not change. You can also type any new name into the Category field of a note. Names are case-sensitive in the vault, but "New category" reuses an existing category whose name differs only in case. "Drafts" and "app settings" are reserved.
+Tap "New category" on the home screen, type a name, and write the first note. A category appears on the home screen when you save its first note, and its tile stays when its last note is deleted; open the empty category to remove it. Pins and the list of such categories are kept in one reserved encrypted note in the category `app settings`, which is hidden from the screens, so category names stay inside the encrypted vault and the vault format does not change. You can also type any new name into the Category field when creating a note. Names are case-sensitive in the vault, but "New category" reuses an existing category whose name differs only in case. "Drafts" and "app settings" are reserved.
 
 ## Receipts for payments made for other people
 
@@ -206,3 +206,9 @@ The Bank Debts tile on the home screen opens a list of your bank debts with the 
 ## People debts
 
 The People debts tile on the home screen keeps an account for each person: money you owe them and money they owe you. A receipt can be recorded in a person account with the switch in the receipt editor. Accounts are encrypted notes in the reserved category people debts. A new bank debt is also kept as a draft while you fill the form. Files: PersonDebt.kt, PeopleScreen.kt.
+
+## Invoices
+
+The Invoices tile creates and opens Persian sales invoices. The invoice form requires a buyer name and at least one line item; serial numbers are sequential and the Jalali or Gregorian date is editable. Seller details are snapshotted on each saved invoice, so later seller-profile changes do not alter old invoices. Optional buyer and seller details, line discounts, tax or levy rates, payment type and notes are in a collapsed section.
+
+Invoices are encrypted notes in the reserved `invoices` category. No vault format change or extra dependency is used. The list supports buyer/serial search and date filters. Details show the Iranian 11-column RTL layout and can be exported as a PDF to `Downloads/SecureNotes`. Files: Invoice.kt, InvoicesScreen.kt.

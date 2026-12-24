@@ -10,6 +10,7 @@ fun categoryIcon(category: String): String = when (category.trim().lowercase(Loc
     "drafts" -> "📝"
     "fast notes", "یادداشت سریع" -> "⚡"
     "cheques" -> "📃"
+    "invoices" -> "🧾"
     "bank debts" -> "🏦"
     "people debts" -> "👥"
     "cards", "card", "credit cards", "credit card", "کارت", "کارت\u200cها", "کارتها" -> "💳"

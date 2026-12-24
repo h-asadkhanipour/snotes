@@ -274,3 +274,142 @@ fun exportToDownloads(context: Context, baseName: String, pdf: Boolean, lines: L
     }
     return folder
 }
+
+/** Writes a Persian RTL sales-invoice layout with the Iranian 11-column items table. */
+fun exportInvoicePdf(context: Context, baseName: String, invoice: Invoice): String {
+    val name = "$baseName.pdf"
+    val folder = Environment.DIRECTORY_DOWNLOADS + "/SecureNotes"
+    val values = ContentValues().apply {
+        put(MediaStore.Downloads.DISPLAY_NAME, name)
+        put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+        put(MediaStore.Downloads.RELATIVE_PATH, folder)
+        put(MediaStore.Downloads.IS_PENDING, 1)
+    }
+    val resolver = context.contentResolver
+    val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+        ?: throw IOException(context.getString(R.string.export_err_create))
+    try {
+        resolver.openOutputStream(uri)?.use { out ->
+            val doc = PdfDocument()
+            try {
+                val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+                val page = doc.startPage(pageInfo)
+                val canvas = page.canvas
+                val rtl = Lang.isRtl(Lang.current(context))
+                val tag = Lang.current(context)
+                val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.BLACK
+                    textSize = 11f
+                    typeface = Typeface.DEFAULT
+                }
+                val bold = Paint(textPaint).apply { typeface = Typeface.DEFAULT_BOLD }
+                val linePaint = Paint().apply {
+                    color = Color.rgb(100, 100, 100)
+                    strokeWidth = 0.7f
+                }
+                canvas.drawText(context.getString(R.string.inv_form_title), 297.5f, 38f, bold.apply { textAlign = Paint.Align.CENTER })
+                bold.textAlign = Paint.Align.RIGHT
+                textPaint.textAlign = Paint.Align.RIGHT
+                val dateText = Lang.localizeDigits(JalaliDate.display(invoice.date), tag)
+                canvas.drawText(
+                    context.getString(R.string.inv_serial_date, Lang.isolate(invoice.serial), dateText),
+                    547f,
+                    62f,
+                    textPaint,
+                )
+
+                val boxTop = 78f
+                val boxW = 240f
+                val boxH = 82f
+                canvas.drawRect(48f, boxTop, 48f + boxW, boxTop + boxH, linePaint)
+                canvas.drawRect(307f, boxTop, 307f + boxW, boxTop + boxH, linePaint)
+                canvas.drawText(context.getString(R.string.inv_seller), 278f, boxTop + 20f, bold)
+                canvas.drawText(invoice.seller.name, 278f, boxTop + 42f, textPaint)
+                canvas.drawText(invoice.seller.address, 278f, boxTop + 62f, textPaint)
+                canvas.drawText(context.getString(R.string.inv_buyer), 537f, boxTop + 20f, bold)
+                canvas.drawText(invoice.buyer.name, 537f, boxTop + 42f, textPaint)
+                canvas.drawText(invoice.buyer.address, 537f, boxTop + 62f, textPaint)
+
+                val headers = listOf(
+                    R.string.inv_col_row, R.string.inv_col_code, R.string.inv_col_description,
+                    R.string.inv_col_quantity, R.string.inv_col_unit, R.string.inv_col_price,
+                    R.string.inv_col_total, R.string.inv_col_discount, R.string.inv_col_after,
+                    R.string.inv_col_tax, R.string.inv_col_grand,
+                ).map(context::getString)
+                val widths = floatArrayOf(25f, 42f, 100f, 42f, 35f, 50f, 55f, 48f, 55f, 48f, 52f)
+                val tableX = 40f
+                val tableTop = 178f
+                val rowH = 26f
+                var x = tableX
+                headers.forEachIndexed { i, h ->
+                    canvas.drawRect(x, tableTop, x + widths[i], tableTop + rowH, linePaint)
+                    canvas.drawText(h, x + widths[i] / 2f, tableTop + 17f, bold.apply {
+                        textAlign = Paint.Align.CENTER
+                        textSize = 8f
+                    })
+                    x += widths[i]
+                }
+                invoice.items.forEachIndexed { rowIndex, item ->
+                    val y = tableTop + (rowIndex + 1) * rowH
+                    val values = listOf(
+                        (rowIndex + 1).toString(),
+                        item.productCode,
+                        item.description,
+                        item.quantity.stripTrailingZeros().toPlainString(),
+                        item.unit,
+                        formatAmount(item.unitPrice, tag),
+                        formatAmount(item.lineTotal(), tag),
+                        formatAmount(item.discountAmount(), tag),
+                        formatAmount(item.afterDiscount(), tag),
+                        formatAmount(item.taxAmount(), tag),
+                        formatAmount(item.grandTotal(), tag),
+                    )
+                    x = tableX
+                    values.forEachIndexed { i, value ->
+                        canvas.drawRect(x, y, x + widths[i], y + rowH, linePaint)
+                        canvas.drawText(Lang.localizeDigits(value, tag), x + widths[i] / 2f, y + 17f, textPaint.apply {
+                            textAlign = Paint.Align.CENTER
+                            textSize = 8f
+                        })
+                        x += widths[i]
+                    }
+                }
+
+                val totals = invoice.totals()
+                val totalsTop = tableTop + (invoice.items.size + 1) * rowH + 18f
+                val labels = listOf(
+                    R.string.inv_line_total to totals.lineTotal,
+                    R.string.inv_discount_total to totals.discount,
+                    R.string.inv_after_discount to totals.afterDiscount,
+                    R.string.inv_tax_total to totals.tax,
+                    R.string.inv_grand_total to totals.grandTotal,
+                )
+                var ty = totalsTop
+                labels.forEach { (res, value) ->
+                    canvas.drawText(context.getString(res), 280f, ty, bold.apply { textAlign = Paint.Align.RIGHT })
+                    canvas.drawText(formatAmount(value, tag), 540f, ty, bold.apply { textAlign = Paint.Align.LEFT })
+                    ty += 18f
+                }
+                canvas.drawText(context.getString(R.string.inv_payment_terms,
+                    if (invoice.payment == InvoicePayment.CASH) context.getString(R.string.inv_payment_cash)
+                    else context.getString(R.string.inv_payment_non_cash)), 547f, ty + 10f, textPaint)
+                if (invoice.notes.isNotBlank()) {
+                    canvas.drawText(context.getString(R.string.inv_notes) + ": " + invoice.notes, 547f, ty + 30f, textPaint)
+                }
+                canvas.drawText(context.getString(R.string.inv_buyer_signature), 180f, 780f, textPaint)
+                canvas.drawText(context.getString(R.string.inv_seller_signature), 420f, 780f, textPaint)
+
+                doc.finishPage(page)
+                doc.writeTo(out)
+            } finally {
+                doc.close()
+            }
+        } ?: throw IOException(context.getString(R.string.export_err_open))
+        val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
+        resolver.update(uri, done, null, null)
+    } catch (e: Exception) {
+        resolver.delete(uri, null, null)
+        throw e
+    }
+    return folder
+}

@@ -14,6 +14,14 @@ fun isSettingsCategory(category: String): Boolean = category.trim().lowercase() 
 
 private const val KEY_PIN = "pin"
 private const val KEY_CATEGORY = "category"
+private const val KEY_SELLER_NAME = "seller name"
+private const val KEY_SELLER_ECONOMIC = "seller economic code"
+private const val KEY_SELLER_NATIONAL = "seller national id"
+private const val KEY_SELLER_PROVINCE = "seller province"
+private const val KEY_SELLER_CITY = "seller city"
+private const val KEY_SELLER_POSTAL = "seller postal code"
+private const val KEY_SELLER_ADDRESS = "seller address"
+private const val KEY_SELLER_PHONE = "seller phone"
 private const val HEADER = "Home: 1"
 
 /**
@@ -27,6 +35,14 @@ private const val HEADER = "Home: 1"
 data class HomeSettings(
     val pins: List<String> = emptyList(),
     val categories: List<String> = emptyList(),
+    val sellerName: String = "",
+    val sellerEconomicCode: String = "",
+    val sellerNationalId: String = "",
+    val sellerProvince: String = "",
+    val sellerCity: String = "",
+    val sellerPostalCode: String = "",
+    val sellerAddress: String = "",
+    val sellerPhone: String = "",
 ) {
     fun isPinned(category: String): Boolean = pins.any { it.equals(category.trim(), ignoreCase = true) }
 
@@ -46,15 +62,53 @@ data class HomeSettings(
         return copy(categories = categories + key)
     }
 
-    fun withoutCategory(category: String): HomeSettings =
-        copy(categories = categories.filterNot { it.equals(category.trim(), ignoreCase = true) })
+    fun withoutCategory(category: String): HomeSettings {
+        val key = category.trim()
+        return copy(
+            pins = pins.filterNot { it.equals(key, ignoreCase = true) },
+            categories = categories.filterNot { it.equals(key, ignoreCase = true) },
+        )
+    }
 
     fun toBody(): String {
         val sb = StringBuilder(HEADER)
         for (p in pins) sb.append("\nPin: ").append(p.replace('\n', ' ').trim())
         for (c in categories) sb.append("\nCategory: ").append(c.replace('\n', ' ').trim())
+        fun line(key: String, value: String) {
+            if (value.trim().isNotEmpty()) sb.append("\n").append(key).append(": ").append(value.replace('\n', ' ').trim())
+        }
+        line(KEY_SELLER_NAME, sellerName)
+        line(KEY_SELLER_ECONOMIC, sellerEconomicCode)
+        line(KEY_SELLER_NATIONAL, sellerNationalId)
+        line(KEY_SELLER_PROVINCE, sellerProvince)
+        line(KEY_SELLER_CITY, sellerCity)
+        line(KEY_SELLER_POSTAL, sellerPostalCode)
+        line(KEY_SELLER_ADDRESS, sellerAddress)
+        line(KEY_SELLER_PHONE, sellerPhone)
         return sb.toString()
     }
+
+    fun invoiceSeller(): InvoiceParty = InvoiceParty(
+        if (sellerName.isBlank()) "شرکت دستپخت مادر بزرگ" else sellerName,
+        sellerEconomicCode,
+        sellerNationalId,
+        sellerProvince,
+        sellerCity,
+        sellerPostalCode,
+        sellerAddress,
+        sellerPhone,
+    )
+
+    fun withInvoiceSeller(seller: InvoiceParty): HomeSettings = copy(
+        sellerName = seller.name,
+        sellerEconomicCode = seller.economicCode,
+        sellerNationalId = seller.nationalId,
+        sellerProvince = seller.province,
+        sellerCity = seller.city,
+        sellerPostalCode = seller.postalCode,
+        sellerAddress = seller.address,
+        sellerPhone = seller.phone,
+    )
 
     companion object {
         /** Unknown or broken lines are ignored, so an older or newer app never fails on them. */
@@ -69,6 +123,14 @@ data class HomeSettings(
                 settings = when (key) {
                     KEY_PIN -> settings.withPin(value, true)
                     KEY_CATEGORY -> settings.withCategory(value)
+                    KEY_SELLER_NAME -> settings.copy(sellerName = value)
+                    KEY_SELLER_ECONOMIC -> settings.copy(sellerEconomicCode = value)
+                    KEY_SELLER_NATIONAL -> settings.copy(sellerNationalId = value)
+                    KEY_SELLER_PROVINCE -> settings.copy(sellerProvince = value)
+                    KEY_SELLER_CITY -> settings.copy(sellerCity = value)
+                    KEY_SELLER_POSTAL -> settings.copy(sellerPostalCode = value)
+                    KEY_SELLER_ADDRESS -> settings.copy(sellerAddress = value)
+                    KEY_SELLER_PHONE -> settings.copy(sellerPhone = value)
                     else -> settings
                 }
             }
