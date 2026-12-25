@@ -401,7 +401,7 @@
     <string name="inv_line_item">ردیف کالا یا خدمت</string>
     <string name="inv_description">شرح کالا یا خدمت</string>
     <string name="inv_quantity">تعداد / مقدار</string>
-    <string name="inv_unit_price">قیمت واحد (ریال)</string>
+    <string name="inv_unit_price">قیمت واحد (%1$s)</string>
     <string name="inv_product_code">کد کالا</string>
     <string name="inv_unit">واحد اندازه‌گیری</string>
     <string name="inv_discount">تخفیف (درصد)</string>
@@ -441,6 +441,7 @@
     <string name="inv_duplicate">تکثیر</string>
     <string name="inv_delete">حذف صورتحساب</string>
     <string name="inv_delete_confirm">این صورتحساب حذف شود؟ روی دستگاه‌های همگام‌شده نیز حذف می‌شود.</string>
-    <string name="inv_rial">Rial</string>
-    <string name="inv_rial_fa">ریال</string>
+    <string name="currency">واحد پول</string>
+    <string name="cur_toman">تومان</string>
+    <string name="cur_rial">ریال</string>
 </resources>

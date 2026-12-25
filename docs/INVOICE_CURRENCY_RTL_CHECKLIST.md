@@ -58,12 +58,12 @@ All Kotlin paths are under `android/app/src/main/kotlin/app/snotes/`. Every new 
 - [x] A3: `Ui.kt` `field()`: eye icon on every passphrase field (D19), with `res/drawable/ic_eye.xml` and `ic_eye_off.xml`. Check in the emulator: unlock, create vault, fingerprint confirm dialog, both languages.
 
 ### B. Toman/rial core
-- [ ] B1: new `Currency.kt`: enum TOMAN/RIAL, `saved`/`save` in "snotes" preferences (default TOMAN), pure functions `fromToman`, `toToman`, `fromRial`, `toRial` on BigDecimal, and a text helper that converts a stored amount string and leaves non-numbers unchanged. Results use `stripTrailingZeros().toPlainString()`.
-- [ ] B2: strings `cur_toman`, `cur_rial`, `currency` (setting title); remove `inv_rial` and `inv_rial_fa`; change `inv_unit_price` to take the unit as `%1$s`. Callers: `InvoicesScreen.kt` `money()` and the unit price hint (do together with C1).
-- [ ] B4: new test `android/app/src/test/kotlin/app/snotes/CurrencyTest.kt`: both directions, fraction (5 rial = 0.5 toman), round trip, non-number unchanged.
+- [x] B1: new `Currency.kt`: enum TOMAN/RIAL, `saved`/`save` in "snotes" preferences (default TOMAN), pure functions `fromToman`, `toToman`, `fromRial`, `toRial` on BigDecimal, and a text helper that converts a stored amount string and leaves non-numbers unchanged. Results use `stripTrailingZeros().toPlainString()`.
+- [x] B2: strings `cur_toman`, `cur_rial`, `currency` (setting title); remove `inv_rial` and `inv_rial_fa`; change `inv_unit_price` to take the unit as `%1$s`. Callers: `InvoicesScreen.kt` `money()` and the unit price hint (do together with C1).
+- [x] B4: new test `android/app/src/test/kotlin/app/snotes/CurrencyTest.kt`: both directions, fraction (5 rial = 0.5 toman), round trip, non-number unchanged.
 
 ### C. Convert at every screen (needs B1)
-- [ ] C1: `InvoicesScreen.kt`: `money()` uses `fromRial` and the unit name; unit price field shows `fromRial` and `readItem()` returns `toRial`; convert the table values in `showDetail()`. Check: `Invoice.kt` math stays in rial.
+- [x] C1: `InvoicesScreen.kt`: `money()` uses `fromRial` and the unit name; unit price field shows `fromRial` and `readItem()` returns `toRial`; convert the table values in `showDetail()`. Check: `Invoice.kt` math stays in rial.
 - [ ] C2: `NotesActivity.kt` `showEditor()`: amount field shows `fromToman`; `save()`, `flushDraft()` and `recordPersonEntry` receive `toToman`; `changed()` compares against the converted start value; the amount label shows the unit. Check: `openDraft()` passes stored text through unchanged.
 - [ ] C3: `NotesActivity.kt` `loadAmounts()`, `totalCard()`, `noteCard()`, `reminderText()`: converted values with the unit name. `Reminders.kt` is unchanged.
 - [ ] C4: `NotesActivity.kt` `loadCategoryItems()` and `Export.kt` `buildNoteLines()`/`buildCategoryLines()`: exported amounts and totals are in the chosen unit and name it. The single-note export already takes the on-screen value.

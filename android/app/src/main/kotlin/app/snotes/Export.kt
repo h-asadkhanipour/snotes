@@ -297,6 +297,7 @@ fun exportInvoicePdf(context: Context, baseName: String, invoice: Invoice): Stri
                 val canvas = page.canvas
                 val rtl = Lang.isRtl(Lang.current(context))
                 val tag = Lang.current(context)
+                val currency = Currency.saved(context)
                 val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = Color.BLACK
                     textSize = 11f
@@ -357,12 +358,12 @@ fun exportInvoicePdf(context: Context, baseName: String, invoice: Invoice): Stri
                         item.description,
                         item.quantity.stripTrailingZeros().toPlainString(),
                         item.unit,
-                        formatAmount(item.unitPrice, tag),
-                        formatAmount(item.lineTotal(), tag),
-                        formatAmount(item.discountAmount(), tag),
-                        formatAmount(item.afterDiscount(), tag),
-                        formatAmount(item.taxAmount(), tag),
-                        formatAmount(item.grandTotal(), tag),
+                        formatAmount(currency.fromRial(item.unitPrice), tag),
+                        formatAmount(currency.fromRial(item.lineTotal()), tag),
+                        formatAmount(currency.fromRial(item.discountAmount()), tag),
+                        formatAmount(currency.fromRial(item.afterDiscount()), tag),
+                        formatAmount(currency.fromRial(item.taxAmount()), tag),
+                        formatAmount(currency.fromRial(item.grandTotal()), tag),
                     )
                     x = tableX
                     values.forEachIndexed { i, value ->
@@ -387,7 +388,8 @@ fun exportInvoicePdf(context: Context, baseName: String, invoice: Invoice): Stri
                 var ty = totalsTop
                 labels.forEach { (res, value) ->
                     canvas.drawText(context.getString(res), 280f, ty, bold.apply { textAlign = Paint.Align.RIGHT })
-                    canvas.drawText(formatAmount(value, tag), 540f, ty, bold.apply { textAlign = Paint.Align.LEFT })
+                    val shown = formatAmount(currency.fromRial(value), tag) + " " + context.getString(currency.nameRes)
+                    canvas.drawText(shown, 540f, ty, bold.apply { textAlign = Paint.Align.RIGHT })
                     ty += 18f
                 }
                 canvas.drawText(context.getString(R.string.inv_payment_terms,

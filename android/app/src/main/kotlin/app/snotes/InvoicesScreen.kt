@@ -32,8 +32,13 @@ class InvoicesScreen(private val a: NotesActivity) {
 
     private fun tag(): String = Lang.current(a)
     private fun back(): String = if (Lang.isRtl(tag())) "›" else "‹"
+    private fun currency(): Currency = Currency.saved(a)
+
+    /** Invoice values are stored in rial; this shows one in the chosen unit. */
+    private fun amount(rial: BigDecimal): String = formatAmount(currency().fromRial(rial), tag())
+
     private fun money(value: BigDecimal): String =
-        "${formatAmount(roundRial(value), tag())} ${a.getString(if (tag() == Lang.FA) R.string.inv_rial_fa else R.string.inv_rial)}"
+        "${amount(roundRial(value))} ${a.getString(currency().nameRes)}"
 
     private fun dateText(invoice: Invoice): String =
         Lang.localizeDigits(JalaliDate.display(invoice.date), tag())
@@ -275,7 +280,7 @@ class InvoicesScreen(private val a: NotesActivity) {
             val tax = parseAmount(field.tax.text.toString()) ?: BigDecimal.ZERO
             if (description.isEmpty() || quantity == null || quantity.signum() <= 0 || price == null || price.signum() < 0) return null
             if (discount.signum() < 0 || discount > BigDecimal("100") || tax.signum() < 0) return null
-            return InvoiceItem(description, quantity, price, field.code.text.toString().trim(), field.unit.text.toString().trim(), discount, tax)
+            return InvoiceItem(description, quantity, currency().toRial(price), field.code.text.toString().trim(), field.unit.text.toString().trim(), discount, tax)
         }
 
         val totalLabel = ui.label(money(BigDecimal.ZERO), 22f, p.primary, bold = true)
@@ -298,7 +303,7 @@ class InvoicesScreen(private val a: NotesActivity) {
             val card = ui.card()
             val desc = ui.field(item.description, a.getString(R.string.inv_description), multiline = true).apply { minLines = 2 }
             val quantity = ui.field(item.quantity.stripTrailingZeros().toPlainString(), a.getString(R.string.inv_quantity), ltr = true)
-            val price = ui.field(item.unitPrice.stripTrailingZeros().toPlainString(), a.getString(R.string.inv_unit_price), ltr = true, groupAmount = true)
+            val price = ui.field(currency().fromRial(item.unitPrice).toPlainString(), a.getString(R.string.inv_unit_price, a.getString(currency().nameRes)), ltr = true, groupAmount = true)
             val code = ui.field(item.productCode, a.getString(R.string.inv_product_code), ltr = true)
             val unit = ui.field(item.unit, a.getString(R.string.inv_unit))
             val discount = ui.field(item.discountRate.stripTrailingZeros().toPlainString(), a.getString(R.string.inv_discount), ltr = true)
@@ -465,9 +470,9 @@ class InvoicesScreen(private val a: NotesActivity) {
             listOf(
                 (index + 1).toString(), item.productCode, item.description,
                 item.quantity.stripTrailingZeros().toPlainString(), item.unit,
-                formatAmount(item.unitPrice, tag()), formatAmount(item.lineTotal(), tag()),
-                formatAmount(item.discountAmount(), tag()), formatAmount(item.afterDiscount(), tag()),
-                formatAmount(item.taxAmount(), tag()), formatAmount(item.grandTotal(), tag()),
+                amount(item.unitPrice), amount(item.lineTotal()),
+                amount(item.discountAmount()), amount(item.afterDiscount()),
+                amount(item.taxAmount()), amount(item.grandTotal()),
             ).forEach { value ->
                 row.addView(ui.label(Lang.localizeDigits(value, tag()), 12f, userText = true).apply {
                     setPadding(dp(8), dp(6), dp(8), dp(6))

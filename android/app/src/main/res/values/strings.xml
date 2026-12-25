@@ -401,7 +401,7 @@
     <string name="inv_line_item">Line item</string>
     <string name="inv_description">Description</string>
     <string name="inv_quantity">Quantity</string>
-    <string name="inv_unit_price">Unit price (Rial)</string>
+    <string name="inv_unit_price">Unit price (%1$s)</string>
     <string name="inv_product_code">Product code</string>
     <string name="inv_unit">Unit of measure</string>
     <string name="inv_discount">Discount (%)</string>
@@ -441,6 +441,7 @@
     <string name="inv_duplicate">Duplicate</string>
     <string name="inv_delete">Delete invoice</string>
     <string name="inv_delete_confirm">Delete this invoice? It will also be deleted on synced devices.</string>
-    <string name="inv_rial">Rial</string>
-    <string name="inv_rial_fa">ریال</string>
+    <string name="currency">Currency</string>
+    <string name="cur_toman">Toman</string>
+    <string name="cur_rial">Rial</string>
 </resources>
