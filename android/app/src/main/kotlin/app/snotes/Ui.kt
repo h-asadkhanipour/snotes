@@ -128,6 +128,31 @@ class Ui(private val context: Context, val p: Palette) {
             gravity = Gravity.TOP or Gravity.START
         }
         if (groupAmount) watchGrouping(this)
+        alignForLanguage(this, ltr)
+    }
+
+    /**
+     * In a right-to-left language every field is right-aligned. An empty field is laid out
+     * right to left, so its placeholder is too; typed text keeps its own direction.
+     */
+    fun alignForLanguage(e: EditText, ltr: Boolean) {
+        if (!Lang.isRtl(Lang.current(context))) return
+        // Also right-aligned inside rows that are forced left to right.
+        e.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        e.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        fun update() {
+            e.textDirection = when {
+                e.text.isEmpty() -> View.TEXT_DIRECTION_RTL
+                ltr -> View.TEXT_DIRECTION_LTR
+                else -> View.TEXT_DIRECTION_FIRST_STRONG
+            }
+        }
+        update()
+        e.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = update()
+        })
     }
 
     /** Keeps an amount field grouped in threes while typing; the flag stops the watcher from calling itself. */

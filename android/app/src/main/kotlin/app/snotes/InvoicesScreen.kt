@@ -236,6 +236,7 @@ class InvoicesScreen(private val a: NotesActivity) {
             val names = rows.mapNotNull { it.invoice?.buyer?.name }.distinct()
             setAdapter(ArrayAdapter(a, android.R.layout.simple_dropdown_item_1line, names))
             textDirection = View.TEXT_DIRECTION_FIRST_STRONG
+            ui.alignForLanguage(this, false)
         }
 
         val buyerEconomic = ui.field(buyer.economicCode, a.getString(R.string.inv_economic_code), ltr = true)
