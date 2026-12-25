@@ -381,7 +381,7 @@
     <string name="inv_empty_hint">Tap + to create your first invoice.</string>
     <string name="inv_serial_date">Serial %1$s · %2$s</string>
     <string name="inv_seller_profile">Seller profile</string>
-    <string name="inv_seller_name">Seller name</string>
+    <string name="inv_seller_name">Shop or company name</string>
     <string name="inv_buyer_name">Buyer name</string>
     <string name="inv_economic_code">Economic code</string>
     <string name="inv_national_id">National / registration ID</string>
@@ -390,7 +390,10 @@
     <string name="inv_postal_code">Postal code (10 digits)</string>
     <string name="inv_address">Address</string>
     <string name="inv_phone">Phone</string>
-    <string name="inv_err_seller_name">Enter the seller name</string>
+    <string name="inv_err_seller_name">Enter your shop or company name</string>
+    <string name="inv_set_shop_name">Set your shop or company name</string>
+    <string name="inv_shop_edit">Tap to edit</string>
+    <string name="inv_manager">Manager name</string>
     <string name="inv_reserved">\"%1$s\" is reserved for Invoices. Choose another category.</string>
     <string name="inv_serial">Serial number</string>
     <string name="inv_date">Invoice date</string>

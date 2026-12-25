@@ -370,18 +370,18 @@
         <item>نور</item>
         <item>مهر اقتصاد</item>
     </string-array>
-    <string name="inv_title">صورتحساب‌ها</string>
-    <string name="inv_detail_title">صورتحساب</string>
-    <string name="inv_form_title">صورتحساب فروش کالا و خدمات</string>
+    <string name="inv_title">صدور فاکتور</string>
+    <string name="inv_detail_title">فاکتور</string>
+    <string name="inv_form_title">فاکتور فروش</string>
     <string name="inv_search_hint">جستجو بر اساس خریدار یا شماره سریال</string>
     <string name="inv_filter_all">همه</string>
     <string name="inv_filter_today">امروز</string>
     <string name="inv_filter_month">این ماه</string>
-    <string name="inv_empty_title">هنوز صورتحسابی نیست</string>
-    <string name="inv_empty_hint">برای ساخت اولین صورتحساب روی + بزنید.</string>
+    <string name="inv_empty_title">هنوز فاکتوری نیست</string>
+    <string name="inv_empty_hint">برای ساخت اولین فاکتور روی + بزنید.</string>
     <string name="inv_serial_date">شماره سریال %1$s · %2$s</string>
     <string name="inv_seller_profile">پروفایل فروشنده</string>
-    <string name="inv_seller_name">نام فروشنده</string>
+    <string name="inv_seller_name">نام فروشگاه یا شرکت</string>
     <string name="inv_buyer_name">نام خریدار</string>
     <string name="inv_economic_code">کد اقتصادی</string>
     <string name="inv_national_id">شناسه ملی / شماره ثبت</string>
@@ -390,10 +390,13 @@
     <string name="inv_postal_code">کد پستی ده&#8204;رقمی</string>
     <string name="inv_address">نشانی</string>
     <string name="inv_phone">تلفن</string>
-    <string name="inv_err_seller_name">نام فروشنده را وارد کنید</string>
-    <string name="inv_reserved">«%1$s» برای صورتحساب‌ها رزرو شده است. دسته دیگری انتخاب کنید.</string>
+    <string name="inv_err_seller_name">نام فروشگاه یا شرکت خود را وارد کنید</string>
+    <string name="inv_set_shop_name">نام فروشگاه یا شرکت خود را ثبت کنید</string>
+    <string name="inv_shop_edit">برای ویرایش بزنید</string>
+    <string name="inv_manager">نام مدیر</string>
+    <string name="inv_reserved">«%1$s» برای صدور فاکتور رزرو شده است. دسته دیگری انتخاب کنید.</string>
     <string name="inv_serial">شماره سریال</string>
-    <string name="inv_date">تاریخ صورتحساب</string>
+    <string name="inv_date">تاریخ فاکتور</string>
     <string name="inv_seller">فروشنده</string>
     <string name="inv_buyer">خریدار</string>
     <string name="inv_buyer_details">اطلاعات خریدار</string>
@@ -414,15 +417,15 @@
     <string name="inv_payment_non_cash">غیرنقدی</string>
     <string name="inv_payment_terms">شرایط پرداخت: %1$s</string>
     <string name="inv_notes">توضیحات</string>
-    <string name="inv_grand_total">جمع کل صورتحساب</string>
+    <string name="inv_grand_total">جمع کل فاکتور</string>
     <string name="inv_line_total">مبلغ کل ردیف</string>
     <string name="inv_discount_total">جمع تخفیف</string>
     <string name="inv_after_discount">مبلغ پس از تخفیف</string>
     <string name="inv_tax_total">مالیات و عوارض</string>
-    <string name="inv_form_new">صورتحساب جدید</string>
-    <string name="inv_form_edit">ویرایش صورتحساب</string>
+    <string name="inv_form_new">فاکتور جدید</string>
+    <string name="inv_form_edit">ویرایش فاکتور</string>
     <string name="inv_err_buyer">نام خریدار را وارد کنید</string>
-    <string name="inv_err_date">یک تاریخ معتبر برای صورتحساب انتخاب کنید</string>
+    <string name="inv_err_date">یک تاریخ معتبر برای فاکتور انتخاب کنید</string>
     <string name="inv_err_item">حداقل یک ردیف معتبر کالا یا خدمت اضافه کنید</string>
     <string name="inv_col_row">ردیف</string>
     <string name="inv_col_code">کد</string>
@@ -439,8 +442,8 @@
     <string name="inv_seller_signature">مهر و امضاء فروشنده</string>
     <string name="inv_pdf">برون&#8204;بری PDF</string>
     <string name="inv_duplicate">تکثیر</string>
-    <string name="inv_delete">حذف صورتحساب</string>
-    <string name="inv_delete_confirm">این صورتحساب حذف شود؟ روی دستگاه‌های همگام‌شده نیز حذف می‌شود.</string>
+    <string name="inv_delete">حذف فاکتور</string>
+    <string name="inv_delete_confirm">این فاکتور حذف شود؟ روی دستگاه‌های همگام‌شده نیز حذف می‌شود.</string>
     <string name="currency">واحد پول</string>
     <string name="cur_toman">تومان</string>
     <string name="cur_rial">ریال</string>

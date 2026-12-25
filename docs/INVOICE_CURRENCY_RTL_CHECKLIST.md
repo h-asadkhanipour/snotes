@@ -73,11 +73,11 @@ All Kotlin paths are under `android/app/src/main/kotlin/app/snotes/`. Every new 
 - [x] B3 (only after C1-C7): `NotesActivity.kt` `showSettings()`: add a "currency" item with a two-choice dialog, then `showBrowse()`.
 
 ### D. Name, shop card, manager
-- [ ] D-1: `res/values-fa/strings.xml`: `inv_title` = صدور فاکتور; other `inv_*` texts use فاکتور; `inv_form_title` = فاکتور فروش.
-- [ ] D-2: `InvoicesScreen.kt` `renderList()`: card above the search field with the shop name (or a "set your shop name" text), tap opens `showSellerProfile { showList() }`. "+" and Duplicate open the profile first when `a.homeSettings.sellerName` is blank (check the stored name, not `invoiceSeller()`). Do together with D-5.
-- [ ] D-3: `Invoice.kt`: add `manager: String = ""`, written as its own `Manager:` line and read from the values map. Why: `InvoiceParty` needs exactly 8 fields, so a 9th would make new invoices unreadable in older versions. Add a round-trip and a missing-line case to `InvoiceTest.kt`.
-- [ ] D-4: `InvoicesScreen.kt` `showSellerProfile()` and `showForm()`: manager field; a new invoice copies it from the profile, an edited or duplicated one keeps its own.
-- [ ] D-5: `HomeSettings.kt`: (1) add `sellerManager` with key `seller manager` to the data class, `toBody()` and `parse()`; (2) in `invoiceSeller()` remove the built-in fallback name "شرکت دستپخت مادر بزرگ" and return `sellerName` as it is, because it would print someone else's company name and hide that no name was entered. Saved invoices keep the name they were saved with. Add tests to `HomeSettingsTest.kt`: manager round trip, old body without it, blank name stays blank.
+- [x] D-1: `res/values-fa/strings.xml`: `inv_title` = صدور فاکتور; other `inv_*` texts use فاکتور; `inv_form_title` = فاکتور فروش.
+- [x] D-2: `InvoicesScreen.kt` `renderList()`: card above the search field with the shop name (or a "set your shop name" text), tap opens `showSellerProfile { showList() }`. "+" and Duplicate open the profile first when `a.homeSettings.sellerName` is blank (check the stored name, not `invoiceSeller()`). Do together with D-5.
+- [x] D-3: `Invoice.kt`: add `manager: String = ""`, written as its own `Manager:` line and read from the values map. Why: `InvoiceParty` needs exactly 8 fields, so a 9th would make new invoices unreadable in older versions. Add a round-trip and a missing-line case to `InvoiceTest.kt`.
+- [x] D-4: `InvoicesScreen.kt` `showSellerProfile()` and `showForm()`: manager field; a new invoice copies it from the profile, an edited or duplicated one keeps its own.
+- [x] D-5: `HomeSettings.kt`: (1) add `sellerManager` with key `seller manager` to the data class, `toBody()` and `parse()`; (2) in `invoiceSeller()` remove the built-in fallback name "شرکت دستپخت مادر بزرگ" and return `sellerName` as it is, because it would print someone else's company name and hide that no name was entered. Saved invoices keep the name they were saved with. Add tests to `HomeSettingsTest.kt`: manager round trip, old body without it, blank name stays blank.
 
 ### E. Invoice layout
 - [ ] E1: new `NumberWords.kt`: Persian words for whole numbers up to trillions; in toman a fraction is written as "و ... ریال". New test `NumberWordsTest.kt` (0, 15, 100, 1001, 2500000, one billion, fraction).
@@ -108,4 +108,5 @@ Manual checks, with fake data:
 ## Risks and open questions
 - [x] R1: `class HomeSettings` has been read; it is in `android/app/src/main/kotlin/app/snotes/HomeSettings.kt`.
 - [ ] R2: a password field may ignore the text direction; check A1 on the unlock screen.
+- [ ] R4: the invoice search redraws the whole list on every letter, so the search box may lose focus while typing. Check in the emulator.
 - [ ] R3: older app versions read new invoices but do not show the manager, and drop it if they edit one.

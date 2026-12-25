@@ -82,13 +82,35 @@ class InvoicesScreen(private val a: NotesActivity) {
 
     private fun dp(value: Int): Int = ui.dp(value)
 
+    /** An invoice needs the shop name first; without one the seller profile opens. */
+    private fun withShopName(action: () -> Unit) {
+        if (a.homeSettings.sellerName.isBlank()) {
+            a.toast(a.getString(R.string.inv_err_seller_name))
+            showSellerProfile { showList() }
+        } else {
+            action()
+        }
+    }
+
     private fun renderList(rows: List<InvoiceRow>) {
         a.onBack = { a.goHome() }
         val col = ui.column().apply { setPadding(dp(16), dp(20), dp(16), dp(110)) }
         val top = ui.row()
         top.addView(header(a.getString(R.string.inv_title)) { a.goHome() }, ui.lp(width = 0, weight = 1f))
-        top.addView(ui.pill("+", filled = true) { showForm(null, rows) }, ui.lp(width = WRAP, start = 8))
+        top.addView(ui.pill("+", filled = true) { withShopName { showForm(null, rows) } }, ui.lp(width = WRAP, start = 8))
         col.addView(top, ui.lp(bottom = 12))
+
+        val shop = ui.card()
+        val shopName = a.homeSettings.sellerName
+        if (shopName.isBlank()) {
+            shop.addView(ui.label(a.getString(R.string.inv_set_shop_name), 17f, p.primary, bold = true))
+        } else {
+            shop.addView(ui.label(shopName, 20f, bold = true, userText = true))
+            shop.addView(ui.label(a.getString(R.string.inv_shop_edit), 13f, p.muted), ui.lp(top = 4))
+        }
+        ui.ripple(shop, 16)
+        shop.setOnClickListener { showSellerProfile { showList() } }
+        col.addView(shop, ui.lp(bottom = 12))
 
         val search = ui.field(query, a.getString(R.string.inv_search_hint))
         watch(search) { query = search.text.toString(); renderList(rows) }
@@ -174,6 +196,7 @@ class InvoicesScreen(private val a: NotesActivity) {
         val postal = ui.field(old.postalCode, a.getString(R.string.inv_postal_code), ltr = true)
         val address = ui.field(old.address, a.getString(R.string.inv_address), multiline = true).apply { minLines = 3 }
         val phone = ui.field(old.phone, a.getString(R.string.inv_phone), ltr = true)
+        val manager = ui.field(a.homeSettings.sellerManager, a.getString(R.string.inv_manager))
 
         fun save() {
             if (name.text.toString().trim().isEmpty()) {
@@ -185,7 +208,7 @@ class InvoicesScreen(private val a: NotesActivity) {
                 province.text.toString().trim(), city.text.toString().trim(), postal.text.toString().trim(),
                 address.text.toString().trim(), phone.text.toString().trim(),
             )
-            val next = a.homeSettings.withInvoiceSeller(seller)
+            val next = a.homeSettings.withInvoiceSeller(seller).copy(sellerManager = manager.text.toString().trim())
             a.inBackground(
                 work = { a.writeSettings(next) },
                 done = { back?.invoke() ?: showList() },
@@ -194,7 +217,7 @@ class InvoicesScreen(private val a: NotesActivity) {
 
         val col = ui.column().apply { setPadding(dp(16), dp(20), dp(16), dp(32)) }
         col.addView(header(a.getString(R.string.inv_seller_profile)) { back?.invoke() ?: showList() }, ui.lp(bottom = 16))
-        listOf(name, economic, national, province, city, postal, address, phone).forEach {
+        listOf(name, manager, economic, national, province, city, postal, address, phone).forEach {
             col.addView(it, ui.lp(bottom = 12))
         }
         col.addView(ui.primaryButton(a.getString(R.string.save)) { save() }, ui.lp(top = 4))
@@ -370,7 +393,10 @@ class InvoicesScreen(private val a: NotesActivity) {
                 buyerPhone.text.toString().trim(),
             )
             val serialValue = serialField.text.toString().trim()
-            val invoice = Invoice(serialValue, dateValue, cal, seller, party, savedItems, selectedPayment, notes.text.toString().trim())
+            val invoice = Invoice(
+                serialValue, dateValue, cal, seller, party, savedItems, selectedPayment,
+                notes.text.toString().trim(), old?.manager ?: a.homeSettings.sellerManager,
+            )
             a.inBackground(
                 work = {
                     if (existing == null) NativeVault.add(INVOICE_CATEGORY, party.name, invoice.toBody())
@@ -514,7 +540,7 @@ class InvoicesScreen(private val a: NotesActivity) {
         actions.addView(ui.outlineButton(a.getString(R.string.inv_duplicate)) {
             load { rows ->
                 val copy = invoice.copy(serial = nextSerial(rows), date = JalaliDate.today(invoice.calendar))
-                showForm(null, rows, copy)
+                withShopName { showForm(null, rows, copy) }
             }
         }, ui.lp(width = 0, weight = 1f, start = 6))
         col.addView(actions, ui.lp(bottom = 10))

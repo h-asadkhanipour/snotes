@@ -14,6 +14,18 @@ class HomeSettingsTest {
     }
 
     @Test
+    fun managerRoundTripsAndOldBodiesStillParse() {
+        val s = HomeSettings(sellerName = "Shop", sellerManager = "Sara")
+        assertEquals(s, HomeSettings.parse(s.toBody()))
+        assertEquals("", HomeSettings.parse("Home: 1\nseller name: Shop").sellerManager)
+    }
+
+    @Test
+    fun blankShopNameStaysBlank() {
+        assertEquals("", HomeSettings().invoiceSeller().name)
+    }
+
+    @Test
     fun parseIgnoresUnknownAndBrokenLines() {
         val s = HomeSettings.parse("Home: 1\nnonsense\nFuture: x\nPin: \nPin: cards\n\nCategory: todo")
         assertEquals(listOf("cards"), s.pins)

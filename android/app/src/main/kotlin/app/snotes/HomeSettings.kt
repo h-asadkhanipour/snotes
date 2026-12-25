@@ -22,6 +22,7 @@ private const val KEY_SELLER_CITY = "seller city"
 private const val KEY_SELLER_POSTAL = "seller postal code"
 private const val KEY_SELLER_ADDRESS = "seller address"
 private const val KEY_SELLER_PHONE = "seller phone"
+private const val KEY_SELLER_MANAGER = "seller manager"
 private const val HEADER = "Home: 1"
 
 /**
@@ -43,6 +44,7 @@ data class HomeSettings(
     val sellerPostalCode: String = "",
     val sellerAddress: String = "",
     val sellerPhone: String = "",
+    val sellerManager: String = "",
 ) {
     fun isPinned(category: String): Boolean = pins.any { it.equals(category.trim(), ignoreCase = true) }
 
@@ -85,11 +87,12 @@ data class HomeSettings(
         line(KEY_SELLER_POSTAL, sellerPostalCode)
         line(KEY_SELLER_ADDRESS, sellerAddress)
         line(KEY_SELLER_PHONE, sellerPhone)
+        line(KEY_SELLER_MANAGER, sellerManager)
         return sb.toString()
     }
 
     fun invoiceSeller(): InvoiceParty = InvoiceParty(
-        if (sellerName.isBlank()) "شرکت دستپخت مادر بزرگ" else sellerName,
+        sellerName,
         sellerEconomicCode,
         sellerNationalId,
         sellerProvince,
@@ -131,6 +134,7 @@ data class HomeSettings(
                     KEY_SELLER_POSTAL -> settings.copy(sellerPostalCode = value)
                     KEY_SELLER_ADDRESS -> settings.copy(sellerAddress = value)
                     KEY_SELLER_PHONE -> settings.copy(sellerPhone = value)
+                    KEY_SELLER_MANAGER -> settings.copy(sellerManager = value)
                     else -> settings
                 }
             }

@@ -121,6 +121,7 @@ data class Invoice(
     val items: List<InvoiceItem>,
     val payment: InvoicePayment,
     val notes: String = "",
+    val manager: String = "",
 ) {
     fun totals(): InvoiceTotals = calculateInvoiceTotals(items)
 
@@ -134,6 +135,7 @@ data class Invoice(
         lines.add("Date: ${JalaliDate.format(date)}")
         lines.add("Payment: ${payment.key}")
         lines.add("Notes: ${escape(notes)}")
+        if (manager.isNotBlank()) lines.add("Manager: ${escape(manager)}")
         lines.add(seller.toLine("Seller: "))
         lines.add(buyer.toLine("Buyer: "))
         lines.add("ItemCount: ${items.size}")
@@ -170,7 +172,10 @@ data class Invoice(
             val partyBuyer = buyer ?: return null
             if (partyBuyer.name.isBlank()) return null
             if (count == null || count != items.size || items.isEmpty()) return null
-            return Invoice(serial, date, calendar, partySeller, partyBuyer, items, payment, values["notes"].orEmpty())
+            return Invoice(
+                serial, date, calendar, partySeller, partyBuyer, items, payment,
+                values["notes"].orEmpty(), values["manager"].orEmpty(),
+            )
         }
     }
 }

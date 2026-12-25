@@ -56,5 +56,7 @@ class InvoiceTest {
         assertEquals(invoice.buyer.address, parsed?.buyer?.address)
         assertEquals(invoice.items[0].description, parsed?.items?.get(0)?.description)
         assertEquals(invoice.totals().grandTotal, parsed?.totals()?.grandTotal)
+        assertEquals("", parsed?.manager)
+        assertEquals("Sara", Invoice.parse("Buyer", invoice.copy(manager = "Sara").toBody())?.manager)
     }
 }
