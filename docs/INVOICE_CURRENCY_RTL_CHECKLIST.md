@@ -16,7 +16,7 @@ The reference picture (top to bottom): title "فاکتور فروش", shop name,
 In: the Persian name, the invoice layout (PDF and on-screen preview), shop name card, manager name, total in words, toman/rial in the whole app, placeholder alignment, tests, docs.
 
 Out of scope:
-- A new release or version bump.
+- A release before the tasks below are finished and checked (the release itself is G1).
 - The vault format and `notes-core`.
 - The raw text on the conflict screen (it shows stored numbers).
 - Amounts typed inside free note text.
@@ -90,19 +90,11 @@ All Kotlin paths are under `android/app/src/main/kotlin/app/snotes/`. Every new 
 - [ ] F1: `android/README.md`, section "Invoices": 5-column layout, manager, unit storage rule (D10), new files.
 - [ ] F2: `docs/USAGE.md` and `docs/USAGE.fa.md`: add sections for invoices and for toman/rial.
 
+### G. Release (last)
+- [ ] G1: on the laptop: set the version in `Cargo.toml`; `rustup target add aarch64-linux-android armv7-linux-androideabi`; delete `android/app/src/main/jniLibs` and build the Rust library for `arm64-v8a` and `armeabi-v7a`; run `assembleRelease` with `SNOTES_KEYSTORE=$HOME/snotes-release.jks`, `SNOTES_KEY_ALIAS=snotes` and the two passwords typed at a prompt; verify with `apksigner verify --print-certs`; check that the APK asks for no INTERNET or CAMERA permission. Update `RELEASING.md`. Check before pushing a `v*` tag: `release.yml` would still build on GitHub.
+
 ## Verification
-Per round, after commit and push:
-
-    gh run list --limit 4
-    gh run watch <run id> --exit-status
-
-Both `CI` and `Android APK` must be green (unit tests and matching string keys).
-
-Emulator, at the end (and after A and E):
-
-    gh run download <run id> -n snotes-apk
-    ~/Android/Sdk/emulator/emulator -avd snotes_api34
-    adb install -r app-debug.apk
+Per round, on the laptop: run the unit tests, build and install on the emulator with the commands in `docs/CHEQUES_CARDS_REMINDERS_CHECKLIST.md`, section "Local build and emulator". Both `strings.xml` files must have the same keys.
 
 Manual checks, with fake data:
 - Persian: the tile says صدور فاکتور; every placeholder is on the right, including unlock, search, dialogs, buyer name and phone.
