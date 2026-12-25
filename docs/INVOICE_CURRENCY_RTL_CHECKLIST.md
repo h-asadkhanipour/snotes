@@ -40,6 +40,9 @@ Out of scope:
 - [x] D14: English app language - default (change if you disagree): the total in words line is left out.
 - [x] D15: placeholders - default (change if you disagree): in Persian every field is right-aligned, also after typing; numbers still read left to right. The card number boxes stay centered.
 - [x] D16: docs folder - default: `docs/`, because it has no subfolders.
+- [x] D17: building and releasing - chosen: on my laptop, without GitHub Actions. This replaces the `gh run` commands under Verification.
+- [x] D18: release signing key - default (change if you disagree): the existing `~/snotes-release.jks`, so installed phones can update.
+- [x] D19: passphrase fields - chosen: an eye icon shows what was typed.
 
 ## Open decisions
 None
@@ -51,6 +54,8 @@ All Kotlin paths are under `android/app/src/main/kotlin/app/snotes/`. Every new 
 ### A. Placeholders
 - [x] A1: `Ui.kt` `field()`: when `Lang.isRtl(Lang.current(context))`, set `textAlignment = TEXT_ALIGNMENT_VIEW_START`; set `textDirection` to RTL while the field is empty and back to LTR or FIRST_STRONG (by `ltr`) once it has text. Put this in a function `alignForLanguage(EditText, ltr)`. Why: empty fields resolve to different sides now. Check: passphrase fields, `CardBoxes.kt` (stays centered), the cheque name hint in `ChequesScreen.kt`.
 - [x] A2: `InvoicesScreen.kt` `showForm()`: call the same function on the `buyerName` AutoCompleteTextView, which does not use `ui.field`.
+
+- [x] A3: `Ui.kt` `field()`: eye icon on every passphrase field (D19), with `res/drawable/ic_eye.xml` and `ic_eye_off.xml`. Check in the emulator: unlock, create vault, fingerprint confirm dialog, both languages.
 
 ### B. Toman/rial core
 - [ ] B1: new `Currency.kt`: enum TOMAN/RIAL, `saved`/`save` in "snotes" preferences (default TOMAN), pure functions `fromToman`, `toToman`, `fromRial`, `toRial` on BigDecimal, and a text helper that converts a stored amount string and leaves non-numbers unchanged. Results use `stripTrailingZeros().toPlainString()`.

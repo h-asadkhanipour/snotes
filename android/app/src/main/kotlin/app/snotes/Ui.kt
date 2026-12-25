@@ -10,6 +10,7 @@ import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -129,6 +130,38 @@ class Ui(private val context: Context, val p: Palette) {
         }
         if (groupAmount) watchGrouping(this)
         alignForLanguage(this, ltr)
+        if (password) addEye(this)
+    }
+
+    /** An eye at the end of a passphrase field shows or hides what was typed. */
+    private fun addEye(e: EditText) {
+        var shown = false
+        fun paint() {
+            val icon = context.getDrawable(if (shown) R.drawable.ic_eye_off else R.drawable.ic_eye)?.mutate()
+            icon?.setTint(p.muted)
+            e.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, icon, null)
+        }
+        e.compoundDrawablePadding = dp(8)
+        paint()
+        e.setOnTouchListener { _, event ->
+            val width = e.compoundDrawablesRelative[2]?.bounds?.width() ?: 0
+            val onEye = if (e.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                event.x <= e.paddingLeft + width + dp(8)
+            } else {
+                event.x >= e.width - e.paddingRight - width - dp(8)
+            }
+            if (onEye && event.action == MotionEvent.ACTION_UP) {
+                shown = !shown
+                val cursor = e.selectionEnd
+                val face = e.typeface
+                e.inputType = InputType.TYPE_CLASS_TEXT or
+                    if (shown) InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD else InputType.TYPE_TEXT_VARIATION_PASSWORD
+                e.typeface = face
+                e.setSelection(cursor.coerceIn(0, e.text.length))
+                paint()
+            }
+            onEye
+        }
     }
 
     /**
