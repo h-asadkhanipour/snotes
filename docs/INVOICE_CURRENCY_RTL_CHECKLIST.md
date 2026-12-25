@@ -94,7 +94,7 @@ All Kotlin paths are under `android/app/src/main/kotlin/app/snotes/`. Every new 
 - [x] F2: `docs/USAGE.md` and `docs/USAGE.fa.md`: add sections for invoices and for toman/rial.
 
 ### G. Release (last)
-- [ ] G1: release 0.8.2 with GitHub (D17): `Cargo.toml` already says 0.8.2; commit and push; wait for green `CI` and `Android APK` (it checks that the APK has no INTERNET or CAMERA); tag `v0.8.2` and push the tag; wait for a green `release.yml` (it verifies the signature); the owner installs the APK from the release page over the old one. Needs the four `ANDROID_*` GitHub secrets (check with `gh secret list`). Done when the release is published.
+- [ ] G1: release 0.8.3 with GitHub (D17). `v0.8.2` was already released on 2026-12-24, before the invoice work, so this release is 0.8.3: `Cargo.toml` and `Cargo.lock` say 0.8.3; commit and push; wait for green `CI` and `Android APK` (it checks that the APK has no INTERNET or CAMERA); tag `v0.8.3` and push the tag; wait for a green `release.yml` (it verifies the signature); the owner installs the APK from the release page over the old one. Needs the four `ANDROID_*` GitHub secrets (check with `gh secret list`). Done when the release is published.
 
 ## Verification
 Per round, on the laptop: run the unit tests, build and install on the emulator with the commands in `docs/CHEQUES_CARDS_REMINDERS_CHECKLIST.md`, section "Local build and emulator". Both `strings.xml` files must have the same keys.
