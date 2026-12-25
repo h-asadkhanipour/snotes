@@ -40,9 +40,10 @@ Out of scope:
 - [x] D14: English app language - default (change if you disagree): the total in words line is left out.
 - [x] D15: placeholders - default (change if you disagree): in Persian every field is right-aligned, also after typing; numbers still read left to right. The card number boxes stay centered.
 - [x] D16: docs folder - default: `docs/`, because it has no subfolders.
-- [x] D17: building and releasing - chosen: on my laptop, without GitHub Actions. This replaces the `gh run` commands under Verification.
+- [x] D17: building and releasing - chosen: with GitHub Actions (`release.yml`, signed with the key in the GitHub secrets), as in `RELEASING.md`. The laptop is used only for emulator builds. The earlier choice to release from the laptop was dropped because the laptop key file password is not known.
 - [x] D18: release signing key - default (change if you disagree): the existing `~/snotes-release.jks`, so installed phones can update.
 - [x] D19: passphrase fields - chosen: an eye icon shows what was typed.
+- [x] D20: invoice item fields - chosen: no prefilled values. New lines start empty and show only the hint. When left empty at save, quantity counts as 1, unit price as 0, discount and tax as 0, in the totals, the preview and the PDF. A line without a description is still ignored.
 
 ## Open decisions
 None
@@ -80,18 +81,20 @@ All Kotlin paths are under `android/app/src/main/kotlin/app/snotes/`. Every new 
 - [x] D-5: `HomeSettings.kt`: (1) add `sellerManager` with key `seller manager` to the data class, `toBody()` and `parse()`; (2) in `invoiceSeller()` remove the built-in fallback name "شرکت دستپخت مادر بزرگ" and return `sellerName` as it is, because it would print someone else's company name and hide that no name was entered. Saved invoices keep the name they were saved with. Add tests to `HomeSettingsTest.kt`: manager round trip, old body without it, blank name stays blank.
 
 ### E. Invoice layout
-- [ ] E1: new `NumberWords.kt`: Persian words for whole numbers up to trillions; in toman a fraction is written as "و ... ریال". New test `NumberWordsTest.kt` (0, 15, 100, 1001, 2500000, one billion, fraction).
-- [ ] E2: new `InvoiceSheet.kt`: one function that draws an A4 (595x842) black and white page on a Canvas, used by PDF and preview. Right to left: title and shop name; buyer, serial, date; 5 columns with the unit in the قیمت کل header; 14 numbered rows per page, more items go to more pages; long descriptions wrap. Last page: discount and tax only when not zero, total in words and in figures, payment type, notes, both signatures. Footer: address, phone, manager.
-- [ ] E3: `Export.kt` `exportInvoicePdf()`: replace the drawing code with calls to `InvoiceSheet.kt`, one PDF page per invoice page.
-- [ ] E4: `InvoicesScreen.kt` `showDetail()`: replace the card and 11-column table with a view that shows the pages of `InvoiceSheet.kt` scaled to screen width. Keep the PDF, duplicate, edit and delete buttons.
-- [ ] E5: remove strings that nothing uses after E2-E4 (the unused `inv_col_*` and totals labels) from both files.
+- [x] E1: new `NumberWords.kt`: Persian words for whole numbers up to trillions; in toman a fraction is written as "و ... ریال". New test `NumberWordsTest.kt` (0, 15, 100, 1001, 2500000, one billion, fraction).
+- [x] E2: new `InvoiceSheet.kt`: one function that draws an A4 (595x842) black and white page on a Canvas, used by PDF and preview. Right to left: title and shop name; buyer, serial, date; 5 columns with the unit in the قیمت کل header; 14 numbered rows per page, more items go to more pages; long descriptions wrap. Last page: discount and tax only when not zero, total in words and in figures, payment type, notes, both signatures. Footer: address, phone, manager.
+- [x] E3: `Export.kt` `exportInvoicePdf()`: replace the drawing code with calls to `InvoiceSheet.kt`, one PDF page per invoice page.
+- [x] E4: `InvoicesScreen.kt` `showDetail()`: replace the card and 11-column table with a view that shows the pages of `InvoiceSheet.kt` scaled to screen width. Keep the PDF, duplicate, edit and delete buttons.
+- [x] E5: remove strings that nothing uses after E2-E4 (the unused `inv_col_*` and totals labels) from both files.
+
+- [x] E6: D20 in `InvoicesScreen.kt` (`addItem`, `readItem`, first empty line). The Persian `inv_tax` hint is shortened to «مالیات (درصد)» because «مالیات و عوارض (درصد)» was cut off in the narrow field. Check in the emulator: a new line shows no 1 or 0, an empty quantity prints 1, editing an old invoice shows its values, and discount and tax show empty when they are 0.
 
 ### F. Docs
-- [ ] F1: `android/README.md`, section "Invoices": 5-column layout, manager, unit storage rule (D10), new files.
-- [ ] F2: `docs/USAGE.md` and `docs/USAGE.fa.md`: add sections for invoices and for toman/rial.
+- [x] F1: `android/README.md`, section "Invoices": 5-column layout, manager, unit storage rule (D10), new files.
+- [x] F2: `docs/USAGE.md` and `docs/USAGE.fa.md`: add sections for invoices and for toman/rial.
 
 ### G. Release (last)
-- [ ] G1: on the laptop: set the version in `Cargo.toml`; `rustup target add aarch64-linux-android armv7-linux-androideabi`; delete `android/app/src/main/jniLibs` and build the Rust library for `arm64-v8a` and `armeabi-v7a`; run `assembleRelease` with `SNOTES_KEYSTORE=$HOME/snotes-release.jks`, `SNOTES_KEY_ALIAS=snotes` and the two passwords typed at a prompt; verify with `apksigner verify --print-certs`; check that the APK asks for no INTERNET or CAMERA permission. Update `RELEASING.md`. Check before pushing a `v*` tag: `release.yml` would still build on GitHub.
+- [ ] G1: release 0.8.2 with GitHub (D17): `Cargo.toml` already says 0.8.2; commit and push; wait for green `CI` and `Android APK` (it checks that the APK has no INTERNET or CAMERA); tag `v0.8.2` and push the tag; wait for a green `release.yml` (it verifies the signature); the owner installs the APK from the release page over the old one. Needs the four `ANDROID_*` GitHub secrets (check with `gh secret list`). Done when the release is published.
 
 ## Verification
 Per round, on the laptop: run the unit tests, build and install on the emulator with the commands in `docs/CHEQUES_CARDS_REMINDERS_CHECKLIST.md`, section "Local build and emulator". Both `strings.xml` files must have the same keys.
@@ -107,6 +110,7 @@ Manual checks, with fake data:
 
 ## Risks and open questions
 - [x] R1: `class HomeSettings` has been read; it is in `android/app/src/main/kotlin/app/snotes/HomeSettings.kt`.
-- [ ] R2: a password field may ignore the text direction; check A1 on the unlock screen.
-- [ ] R4: the invoice search redraws the whole list on every letter, so the search box may lose focus while typing. Check in the emulator.
+- [x] R2: a password field may ignore the text direction; check A1 on the unlock screen. Checked in the emulator by the owner, no problem found.
+- [x] R4: the invoice search redraws the whole list on every letter, so the search box may lose focus while typing. Checked in the emulator by the owner, no problem found.
 - [ ] R3: older app versions read new invoices but do not show the manager, and drop it if they edit one.
+- [x] R5: checked by the owner in the emulator, no problem found. Check E2-E4 in the emulator, preview and exported PDF side by side: Persian shaping and right alignment, 1 item and 15 items (2 pages), discount and tax rows hidden at 0, words line only in Persian, footer with address, phone and manager. Built as: the sheet is always right to left (also in English); descriptions wrap to 2 lines and then end with "…"; empty rows are numbered on every page (14 per page); signatures, totals and words only on the last page; the footer and the page number "n / m" (only with 2 or more pages) on every page.

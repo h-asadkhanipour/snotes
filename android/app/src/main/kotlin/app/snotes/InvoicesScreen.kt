@@ -1,6 +1,10 @@
 package app.snotes
 
 import android.app.AlertDialog
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.widget.ImageView
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -251,7 +255,7 @@ class InvoicesScreen(private val a: NotesActivity) {
         val date = old?.date ?: JalaliDate.today(cal)
         val seller = old?.seller ?: a.homeSettings.invoiceSeller()
         val buyer = old?.buyer ?: InvoiceParty("")
-        val items = old?.items ?: listOf(InvoiceItem("", BigDecimal.ONE, BigDecimal.ZERO))
+        val items = old?.items.orEmpty()
 
         val buyerName = AutoCompleteTextView(a).apply {
             setText(buyer.name)
@@ -297,8 +301,8 @@ class InvoicesScreen(private val a: NotesActivity) {
         val itemFields = ArrayList<ItemFields>()
         fun readItem(field: ItemFields): InvoiceItem? {
             val description = field.description.text.toString().trim()
-            val quantity = parseAmount(field.quantity.text.toString())
-            val price = parseAmount(field.price.text.toString())
+            val quantity = field.quantity.text.toString().trim().let { if (it.isEmpty()) BigDecimal.ONE else parseAmount(it) }
+            val price = field.price.text.toString().trim().let { if (it.isEmpty()) BigDecimal.ZERO else parseAmount(it) }
             val discount = parseAmount(field.discount.text.toString()) ?: BigDecimal.ZERO
             val tax = parseAmount(field.tax.text.toString()) ?: BigDecimal.ZERO
             if (description.isEmpty() || quantity == null || quantity.signum() <= 0 || price == null || price.signum() < 0) return null
@@ -322,15 +326,15 @@ class InvoicesScreen(private val a: NotesActivity) {
             refreshTotal()
         }
 
-        fun addItem(item: InvoiceItem = InvoiceItem("", BigDecimal.ONE, BigDecimal.ZERO)) {
+        fun addItem(item: InvoiceItem? = null) {
             val card = ui.card()
-            val desc = ui.field(item.description, a.getString(R.string.inv_description), multiline = true).apply { minLines = 2 }
-            val quantity = ui.field(item.quantity.stripTrailingZeros().toPlainString(), a.getString(R.string.inv_quantity), ltr = true)
-            val price = ui.field(currency().fromRial(item.unitPrice).toPlainString(), a.getString(R.string.inv_unit_price, a.getString(currency().nameRes)), ltr = true, groupAmount = true)
-            val code = ui.field(item.productCode, a.getString(R.string.inv_product_code), ltr = true)
-            val unit = ui.field(item.unit, a.getString(R.string.inv_unit))
-            val discount = ui.field(item.discountRate.stripTrailingZeros().toPlainString(), a.getString(R.string.inv_discount), ltr = true)
-            val tax = ui.field(item.taxRate.stripTrailingZeros().toPlainString(), a.getString(R.string.inv_tax), ltr = true)
+            val desc = ui.field(item?.description.orEmpty(), a.getString(R.string.inv_description), multiline = true).apply { minLines = 2 }
+            val quantity = ui.field(item?.quantity?.stripTrailingZeros()?.toPlainString().orEmpty(), a.getString(R.string.inv_quantity), ltr = true)
+            val price = ui.field(item?.let { currency().fromRial(it.unitPrice).toPlainString() }.orEmpty(), a.getString(R.string.inv_unit_price, a.getString(currency().nameRes)), ltr = true, groupAmount = true)
+            val code = ui.field(item?.productCode.orEmpty(), a.getString(R.string.inv_product_code), ltr = true)
+            val unit = ui.field(item?.unit.orEmpty(), a.getString(R.string.inv_unit))
+            val discount = ui.field(item?.discountRate?.takeIf { it.signum() != 0 }?.stripTrailingZeros()?.toPlainString().orEmpty(), a.getString(R.string.inv_discount), ltr = true)
+            val tax = ui.field(item?.taxRate?.takeIf { it.signum() != 0 }?.stripTrailingZeros()?.toPlainString().orEmpty(), a.getString(R.string.inv_tax), ltr = true)
             val row = ItemFields(desc, quantity, price, code, unit, discount, tax, card)
             listOf(desc, quantity, price, code, unit, discount, tax).forEach { watch(it) { refreshTotal() } }
             card.addView(ui.label(a.getString(R.string.inv_line_item), 16f, bold = true), ui.lp(bottom = 8))
@@ -351,7 +355,7 @@ class InvoicesScreen(private val a: NotesActivity) {
             itemFields.add(row)
             itemContainer.addView(card, ui.lp(bottom = 10))
         }
-        items.forEach(::addItem)
+        if (items.isEmpty()) addItem() else items.forEach { addItem(it) }
         refreshTotal()
 
         var moreVisible = false
@@ -448,87 +452,19 @@ class InvoicesScreen(private val a: NotesActivity) {
         val col = ui.column().apply { setPadding(dp(16), dp(20), dp(16), dp(32)) }
         col.addView(header(a.getString(R.string.inv_detail_title)) { showList() }, ui.lp(bottom = 12))
 
-        val sheet = ui.card().apply {
-            setPadding(dp(12), dp(12), dp(12), dp(12))
-            addView(ui.label(a.getString(R.string.inv_form_title), 20f, bold = true, userText = true).apply {
-                gravity = Gravity.CENTER
-                textAlignment = View.TEXT_ALIGNMENT_CENTER
-            })
-            addView(ui.label(a.getString(R.string.inv_serial_date, Lang.isolate(invoice.serial), dateText(invoice)), 14f), ui.lp(top = 8))
-        }
-        val boxes = ui.row()
-        val seller = ui.card()
-        seller.addView(ui.label(a.getString(R.string.inv_seller), 13f, p.muted))
-        seller.addView(ui.label(invoice.seller.name, 16f, bold = true, userText = true), ui.lp(top = 4))
-        if (invoice.seller.nationalId.isNotEmpty()) seller.addView(ui.label(invoice.seller.nationalId, 13f), ui.lp(top = 4))
-        val buyer = ui.card()
-        buyer.addView(ui.label(a.getString(R.string.inv_buyer), 13f, p.muted))
-        buyer.addView(ui.label(invoice.buyer.name, 16f, bold = true, userText = true), ui.lp(top = 4))
-        if (invoice.buyer.nationalId.isNotEmpty()) buyer.addView(ui.label(invoice.buyer.nationalId, 13f), ui.lp(top = 4))
-        boxes.addView(seller, ui.lp(width = 0, weight = 1f, end = 6))
-        boxes.addView(buyer, ui.lp(width = 0, weight = 1f, start = 6))
-        sheet.addView(boxes, ui.lp(top = 10))
-
-        val table = ui.row()
-        table.layoutDirection = View.LAYOUT_DIRECTION_RTL
-        val headers = listOf(
-            R.string.inv_col_row, R.string.inv_col_code, R.string.inv_col_description,
-            R.string.inv_col_quantity, R.string.inv_col_unit, R.string.inv_col_price,
-            R.string.inv_col_total, R.string.inv_col_discount, R.string.inv_col_after,
-            R.string.inv_col_tax, R.string.inv_col_grand,
-        )
-        headers.forEach { res ->
-            table.addView(ui.label(a.getString(res), 12f, p.muted, bold = true).apply {
-                setPadding(dp(8), dp(8), dp(8), dp(8))
-                minimumWidth = dp(if (res == R.string.inv_col_description) 180 else 70)
-            })
-        }
-        val tableCard = ui.card().apply { addView(table) }
-        val tableScroll = HorizontalScrollView(a).apply {
-            isHorizontalScrollBarEnabled = true
-            addView(tableCard)
-        }
-        sheet.addView(tableScroll, ui.lp(top = 10))
-
-        invoice.items.forEachIndexed { index, item ->
-            val row = ui.row()
-            row.layoutDirection = View.LAYOUT_DIRECTION_RTL
-            listOf(
-                (index + 1).toString(), item.productCode, item.description,
-                item.quantity.stripTrailingZeros().toPlainString(), item.unit,
-                amount(item.unitPrice), amount(item.lineTotal()),
-                amount(item.discountAmount()), amount(item.afterDiscount()),
-                amount(item.taxAmount()), amount(item.grandTotal()),
-            ).forEach { value ->
-                row.addView(ui.label(Lang.localizeDigits(value, tag()), 12f, userText = true).apply {
-                    setPadding(dp(8), dp(6), dp(8), dp(6))
-                    minimumWidth = dp(70)
-                })
+        for (page in 0 until InvoiceSheet.pageCount(invoice)) {
+            val bitmap = Bitmap.createBitmap(InvoiceSheet.WIDTH * 2, InvoiceSheet.HEIGHT * 2, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            canvas.scale(2f, 2f)
+            InvoiceSheet.draw(a, canvas, invoice, page)
+            val image = ImageView(a).apply {
+                setImageBitmap(bitmap)
+                adjustViewBounds = true
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setBackgroundColor(Color.WHITE)
             }
-            tableCard.addView(row)
+            col.addView(image, ui.lp(width = MATCH, bottom = 12))
         }
-
-        val totals = invoice.totals()
-        fun totalLine(label: Int, value: BigDecimal) {
-            val line = ui.row()
-            line.addView(ui.label(a.getString(label), 13f, p.muted), ui.lp(width = 0, weight = 1f))
-            line.addView(ui.label(money(value), 14f, bold = true), ui.lp(width = WRAP))
-            sheet.addView(line, ui.lp(top = 6))
-        }
-        totalLine(R.string.inv_line_total, totals.lineTotal)
-        totalLine(R.string.inv_discount_total, totals.discount)
-        totalLine(R.string.inv_after_discount, totals.afterDiscount)
-        totalLine(R.string.inv_tax_total, totals.tax)
-        totalLine(R.string.inv_grand_total, totals.grandTotal)
-
-        val paymentLabel = if (invoice.payment == InvoicePayment.CASH) R.string.inv_payment_cash else R.string.inv_payment_non_cash
-        sheet.addView(ui.label(a.getString(R.string.inv_payment_terms, a.getString(paymentLabel)), 14f), ui.lp(top = 10))
-        if (invoice.notes.isNotBlank()) sheet.addView(ui.label(a.getString(R.string.inv_notes) + ": " + invoice.notes, 14f, userText = true), ui.lp(top = 8))
-        val signatures = ui.row()
-        signatures.addView(ui.label(a.getString(R.string.inv_buyer_signature), 13f), ui.lp(width = 0, weight = 1f, end = 12))
-        signatures.addView(ui.label(a.getString(R.string.inv_seller_signature), 13f), ui.lp(width = 0, weight = 1f, start = 12))
-        sheet.addView(signatures, ui.lp(top = 24))
-        col.addView(sheet, ui.lp(bottom = 12))
 
         val actions = ui.row()
         actions.addView(ui.primaryButton(a.getString(R.string.inv_pdf)) {

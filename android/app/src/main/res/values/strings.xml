@@ -418,9 +418,7 @@
     <string name="inv_payment_terms">Payment terms: %1$s</string>
     <string name="inv_notes">Notes</string>
     <string name="inv_grand_total">Grand total</string>
-    <string name="inv_line_total">Line total</string>
     <string name="inv_discount_total">Discount</string>
-    <string name="inv_after_discount">After discount</string>
     <string name="inv_tax_total">Tax / levies</string>
     <string name="inv_form_new">New invoice</string>
     <string name="inv_form_edit">Edit invoice</string>
@@ -428,16 +426,10 @@
     <string name="inv_err_date">Choose a valid invoice date</string>
     <string name="inv_err_item">Add at least one valid line item</string>
     <string name="inv_col_row">Row</string>
-    <string name="inv_col_code">Code</string>
     <string name="inv_col_description">Description</string>
     <string name="inv_col_quantity">Qty</string>
-    <string name="inv_col_unit">Unit</string>
     <string name="inv_col_price">Unit price</string>
     <string name="inv_col_total">Total</string>
-    <string name="inv_col_discount">Discount</string>
-    <string name="inv_col_after">After discount</string>
-    <string name="inv_col_tax">Tax</string>
-    <string name="inv_col_grand">Grand total</string>
     <string name="inv_buyer_signature">Buyer signature</string>
     <string name="inv_seller_signature">Seller signature</string>
     <string name="inv_pdf">Export PDF</string>
@@ -447,4 +439,9 @@
     <string name="currency">Currency</string>
     <string name="cur_toman">Toman</string>
     <string name="cur_rial">Rial</string>
+    <string name="inv_footer_address">Address</string>
+    <string name="inv_footer_phone">Phone</string>
+    <string name="inv_footer_manager">Manager</string>
+    <string name="inv_total_figures">Total in figures</string>
+    <string name="inv_total_words">Total in words</string>
 </resources>

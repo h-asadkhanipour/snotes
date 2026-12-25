@@ -62,6 +62,19 @@ For receipts of payments made for other people: write one note per receipt, put 
 - "Scan card with camera" (new card notes only) opens the phone's camera. The app uses your phone's camera app, so it asks for no camera permission. The text is read on the phone, the photo is deleted at once, and nothing is stored but text. After you unlock again the form opens with the fields it could read; check every field. It reads English digits only, and owner name and CVV2 are best guesses. If nothing is read, fill the fields by hand.
 - "Export this category" leaves the CVV2 out of the exported file.
 
+## Invoices
+
+- The Invoices tile (in Persian «صدور فاکتور») lists your invoices. The card at the top holds your shop or company name and manager name: tap it to edit. The name is required before the first invoice. New invoices use both; old invoices keep the name they were saved with.
+- Tap + to make an invoice: buyer name, date, serial number (the next number is filled in) and the items. The item fields start empty. If you leave one empty, the quantity counts as 1 and the price, discount and tax count as 0. A line without a description is ignored.
+- Open an invoice to see the page as it will be printed. "Export PDF" writes it to `Downloads/SecureNotes`. You can also duplicate, edit or delete it.
+- The page has 5 columns and 14 rows; more items go to a second page. Discount and tax lines appear only when they are not zero. The total in words is written in Persian only. Product code, unit and buyer address are kept but not printed. The exported PDF is not encrypted.
+
+## Toman and rial
+
+- Settings (the gear button) has a currency choice for the whole app: toman (the starting value) or rial.
+- Switching converts the amounts you see (1 toman = 10 rial). The saved data does not change, so you can switch back at any time.
+- Amounts you typed inside the free text of a note are not converted.
+
 ## Sharing a receipt into the app
 
 Tap Share in a payment app and choose "Secure Notes". Shared text opens a new receipt note after you unlock. Pictures and PDFs cannot be stored yet: the app says so and offers a blank receipt note. The shared text is dropped if you do not unlock within two minutes.
