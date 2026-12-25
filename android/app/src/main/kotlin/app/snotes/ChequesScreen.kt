@@ -27,7 +27,7 @@ class ChequesScreen(private val a: NotesActivity) {
     private fun view(): CalKind = if (tag() == Lang.FA) CalKind.JALALI else CalKind.GREGORIAN
     private fun back(): String = if (Lang.isRtl(tag())) "›" else "‹"
     private fun num(v: Int): String = Lang.localizeDigits(v.toString(), tag())
-    private fun money(v: BigDecimal): String = formatAmount(v, tag())
+    private fun money(v: BigDecimal): String = a.shownMoney(v)
 
     private fun dateText(c: Cheque): String {
         val shown = JalaliDate.convert(c.due, c.calendar, view())
@@ -238,7 +238,7 @@ class ChequesScreen(private val a: NotesActivity) {
 
         val name = ui.field(ex?.second ?: "", a.getString(R.string.ch_name_pay))
         val amount = ui.field(
-            old?.amount?.stripTrailingZeros()?.toPlainString() ?: "",
+            old?.amount?.let { a.currency().fromToman(it).toPlainString() } ?: "",
             a.getString(R.string.ch_amount),
             ltr = true,
             groupAmount = true,
@@ -274,7 +274,7 @@ class ChequesScreen(private val a: NotesActivity) {
 
         fun save() {
             val n = name.text.toString().trim()
-            val m = parseAmount(amount.text.toString())
+            val m = parseAmount(a.tomanAmount(amount.text.toString()))
             val date = picker.value()
             if (n.isEmpty()) {
                 a.toast(a.getString(R.string.ch_err_name))
@@ -324,7 +324,7 @@ class ChequesScreen(private val a: NotesActivity) {
         col.addView(wayRow, ui.lp(bottom = 16))
         col.addView(nameLabel, ui.lp(bottom = 4))
         col.addView(name, ui.lp(bottom = 16))
-        col.addView(ui.label(a.getString(R.string.ch_amount), 13f, p.muted), ui.lp(bottom = 4))
+        col.addView(ui.label(a.getString(R.string.ch_amount) + " (" + a.unitName() + ")", 13f, p.muted), ui.lp(bottom = 4))
         col.addView(amount, ui.lp(bottom = 16))
         val calName = a.getString(if (cal == CalKind.JALALI) R.string.bd_cal_jalali else R.string.bd_cal_gregorian)
         col.addView(ui.label(a.getString(R.string.ch_due_date, calName), 13f, p.muted), ui.lp(bottom = 4))

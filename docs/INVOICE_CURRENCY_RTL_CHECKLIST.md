@@ -64,13 +64,13 @@ All Kotlin paths are under `android/app/src/main/kotlin/app/snotes/`. Every new 
 
 ### C. Convert at every screen (needs B1)
 - [x] C1: `InvoicesScreen.kt`: `money()` uses `fromRial` and the unit name; unit price field shows `fromRial` and `readItem()` returns `toRial`; convert the table values in `showDetail()`. Check: `Invoice.kt` math stays in rial.
-- [ ] C2: `NotesActivity.kt` `showEditor()`: amount field shows `fromToman`; `save()`, `flushDraft()` and `recordPersonEntry` receive `toToman`; `changed()` compares against the converted start value; the amount label shows the unit. Check: `openDraft()` passes stored text through unchanged.
-- [ ] C3: `NotesActivity.kt` `loadAmounts()`, `totalCard()`, `noteCard()`, `reminderText()`: converted values with the unit name. `Reminders.kt` is unchanged.
-- [ ] C4: `NotesActivity.kt` `loadCategoryItems()` and `Export.kt` `buildNoteLines()`/`buildCategoryLines()`: exported amounts and totals are in the chosen unit and name it. The single-note export already takes the on-screen value.
-- [ ] C5: `DebtsScreen.kt`: `money()` converts and names the unit; the monthly field shows `fromToman`; `save()` and the draft `Monthly:` line store `toToman`; `openDraft()`/`showForm(draft)` convert back. Check: `BankDebt.kt` unchanged.
-- [ ] C6: `PeopleScreen.kt`: `money()`, `askEntry()` and `showForm()` convert. Check: `PersonDebt.kt` unchanged.
-- [ ] C7: `ChequesScreen.kt`: `money()`, the amount field and `save()` convert. Check: `Cheque.kt` unchanged.
-- [ ] B3 (only after C1-C7): `NotesActivity.kt` `showSettings()`: add a "currency" item with a two-choice dialog, then `showBrowse()`.
+- [x] C2: `NotesActivity.kt` `showEditor()`: amount field shows `fromToman`; `save()`, `flushDraft()` and `recordPersonEntry` receive `toToman`; `changed()` compares against the converted start value; the amount label shows the unit. Check: `openDraft()` passes stored text through unchanged.
+- [x] C3: `NotesActivity.kt` `loadAmounts()`, `totalCard()`, `noteCard()`, `reminderText()`: converted values with the unit name. `Reminders.kt` is unchanged.
+- [x] C4: `NotesActivity.kt` `loadCategoryItems()` and `Export.kt` `buildNoteLines()`/`buildCategoryLines()`: exported amounts and totals are in the chosen unit and name it. The single-note export already takes the on-screen value.
+- [x] C5: `DebtsScreen.kt`: `money()` converts and names the unit; the monthly field shows `fromToman`; `save()` and the draft `Monthly:` line store `toToman`; `openDraft()`/`showForm(draft)` convert back. Check: `BankDebt.kt` unchanged.
+- [x] C6: `PeopleScreen.kt`: `money()`, `askEntry()` and `showForm()` convert. Check: `PersonDebt.kt` unchanged.
+- [x] C7: `ChequesScreen.kt`: `money()`, the amount field and `save()` convert. Check: `Cheque.kt` unchanged.
+- [x] B3 (only after C1-C7): `NotesActivity.kt` `showSettings()`: add a "currency" item with a two-choice dialog, then `showBrowse()`.
 
 ### D. Name, shop card, manager
 - [ ] D-1: `res/values-fa/strings.xml`: `inv_title` = صدور فاکتور; other `inv_*` texts use فاکتور; `inv_form_title` = فاکتور فروش.

@@ -26,7 +26,7 @@ class PeopleScreen(private val a: NotesActivity) {
     private fun view(): CalKind = if (tag() == Lang.FA) CalKind.JALALI else CalKind.GREGORIAN
     private fun back(): String = if (Lang.isRtl(tag())) "›" else "‹"
     private fun num(v: Int): String = Lang.localizeDigits(v.toString(), tag())
-    private fun money(v: BigDecimal): String = formatAmount(v, tag())
+    private fun money(v: BigDecimal): String = a.shownMoney(v)
 
     private fun dateText(d: LocalDate): String =
         Lang.localizeDigits(JalaliDate.display(JalaliDate.fromLocal(d, view())), tag())
@@ -177,7 +177,7 @@ class PeopleScreen(private val a: NotesActivity) {
     // ----------------------------------------------------------------- detail
 
     private fun askEntry(isDebt: Boolean, onSave: (BigDecimal, String) -> Unit) {
-        val amount = ui.field("", a.getString(R.string.hint_amount), ltr = true, groupAmount = true)
+        val amount = ui.field("", a.getString(R.string.hint_amount) + " (" + a.unitName() + ")", ltr = true, groupAmount = true)
         val note = ui.field("", a.getString(R.string.pd_note))
         val holder = ui.column().apply {
             setPadding(dp(20), dp(8), dp(20), 0)
@@ -188,7 +188,7 @@ class PeopleScreen(private val a: NotesActivity) {
             .setTitle(a.getString(if (isDebt) R.string.pd_add_debt else R.string.pd_add_payment))
             .setView(holder)
             .setPositiveButton(a.getString(R.string.save)) { _, _ ->
-                val m = parseAmount(amount.text.toString())
+                val m = parseAmount(a.tomanAmount(amount.text.toString()))
                 if (m == null || m.signum() <= 0) {
                     a.toast(a.getString(R.string.pd_err_amount))
                 } else {
@@ -320,7 +320,7 @@ class PeopleScreen(private val a: NotesActivity) {
                 return
             }
             val first = amount.text.toString().trim()
-            val m = if (first.isEmpty()) null else parseAmount(first)
+            val m = if (first.isEmpty()) null else parseAmount(a.tomanAmount(first))
             if (first.isNotEmpty() && (m == null || m.signum() <= 0)) {
                 a.toast(a.getString(R.string.pd_err_amount))
                 return
@@ -353,7 +353,7 @@ class PeopleScreen(private val a: NotesActivity) {
         col.addView(ui.label(a.getString(R.string.pd_person_name), 13f, p.muted), ui.lp(bottom = 4))
         col.addView(name, ui.lp(bottom = 16))
         col.addView(wayRow, ui.lp(bottom = 16))
-        col.addView(ui.label(a.getString(R.string.pd_first_amount), 13f, p.muted), ui.lp(bottom = 4))
+        col.addView(ui.label(a.getString(R.string.pd_first_amount) + " (" + a.unitName() + ")", 13f, p.muted), ui.lp(bottom = 4))
         col.addView(amount, ui.lp(bottom = 16))
         col.addView(ui.label(a.getString(R.string.pd_note), 13f, p.muted), ui.lp(bottom = 4))
         col.addView(note, ui.lp())

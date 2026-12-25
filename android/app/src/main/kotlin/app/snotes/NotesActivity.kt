@@ -268,6 +268,22 @@ class NotesActivity : Activity() {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
+    // ------------------------------------------------------------------ money
+
+    internal fun currency(): Currency = Currency.saved(this)
+
+    internal fun unitName(): String = getString(currency().nameRes)
+
+    /** A stored toman amount for display, in the chosen unit and with its name. */
+    internal fun shownMoney(toman: BigDecimal): String =
+        formatAmount(currency().fromToman(toman), Lang.current(this)) + " " + unitName()
+
+    /** A typed amount in the chosen unit, as it is stored (toman). Text that is not a number is only trimmed. */
+    internal fun tomanAmount(typed: String): String {
+        val plain = normalizeAmount(typed)
+        return parseAmount(plain)?.let { currency().toToman(it).toPlainString() } ?: plain
+    }
+
     @Suppress("DEPRECATION")
     internal fun show(view: View) {
         screenId++
@@ -488,7 +504,7 @@ class NotesActivity : Activity() {
                 } else {
                     null
                 }
-                items.add(ExportItem(v.category, v.title, split.amount, split.text, label))
+                items.add(ExportItem(v.category, v.title, currency().fromTomanText(split.amount), split.text, label))
             }
         }
         return items
@@ -578,6 +594,8 @@ class NotesActivity : Activity() {
         }
         items.add(getString(R.string.inv_seller_profile))
         actions.add { invoices.showSellerProfile { showBrowse() } }
+        items.add(getString(R.string.currency))
+        actions.add { askCurrency() }
         items.add(getString(R.string.language))
         actions.add { showLanguagePicker { showBrowse() } }
         items.add(getString(R.string.about))
@@ -585,6 +603,18 @@ class NotesActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.settings))
             .setItems(items.toTypedArray()) { _, which -> actions[which]() }
+            .show()
+    }
+
+    private fun askCurrency() {
+        val all = Currency.values()
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.currency))
+            .setSingleChoiceItems(all.map { getString(it.nameRes) }.toTypedArray(), all.indexOf(currency())) { dialog, which ->
+                Currency.save(this, all[which])
+                dialog.dismiss()
+                showBrowse()
+            }
             .show()
     }
 
@@ -1005,7 +1035,7 @@ class NotesActivity : Activity() {
     }
 
     private fun reminderText(r: Reminder): String {
-        val amount = formatAmount(r.amount, Lang.current(this))
+        val amount = shownMoney(r.amount)
         val name = Lang.isolate(r.name)
         val n = Math.abs(r.days)
         val today = when (r.kind) {
@@ -1343,7 +1373,7 @@ class NotesActivity : Activity() {
             }
         }
         card.addView(
-            ui.label(formatAmount(total, Lang.current(this)), 30f, p.primary, bold = true),
+            ui.label(shownMoney(total), 30f, p.primary, bold = true),
             ui.lp(top = 4),
         )
         val without = visible.size - counted
@@ -1382,7 +1412,7 @@ class NotesActivity : Activity() {
         line.addView(ui.label(n.title, 17f, bold = true, userText = true), ui.lp(width = 0, weight = 1f))
         if (amount != null) {
             line.addView(
-                ui.label(formatAmount(amount, Lang.current(this)), 17f, p.primary, bold = true),
+                ui.label(shownMoney(amount), 17f, p.primary, bold = true),
                 ui.lp(width = WRAP, start = 12),
             )
         }
@@ -1462,10 +1492,11 @@ class NotesActivity : Activity() {
     ) {
         val cardSplit = splitCardData(body)
         val split = splitAmount(cardSplit.rest)
+        val shownAmount = currency().fromTomanText(split.amount)
         val cat = ui.field(category, getString(R.string.field_category))
         cat.isEnabled = id == null
         val ttl = ui.field(title, getString(R.string.field_title))
-        val amt = ui.field(split.amount, getString(R.string.hint_amount), ltr = true, groupAmount = true)
+        val amt = ui.field(shownAmount, getString(R.string.hint_amount), ltr = true, groupAmount = true)
         val bod = ui.field(split.text, getString(R.string.hint_note), multiline = true)
 
         // Debit card details: only shown for the cards category. The number is always
@@ -1555,7 +1586,7 @@ class NotesActivity : Activity() {
 
         // The amount field only appears for money categories such as expenses and rent.
         val amtBox = ui.column()
-        amtBox.addView(ui.label(getString(R.string.field_amount), 13f, p.muted), ui.lp(bottom = 4))
+        amtBox.addView(ui.label(getString(R.string.field_amount) + " (" + unitName() + ")", 13f, p.muted), ui.lp(bottom = 4))
         amtBox.addView(amt, ui.lp(bottom = 16))
 
         // A new receipt can also be recorded in the account of a person.
@@ -1636,7 +1667,7 @@ class NotesActivity : Activity() {
             val now = sig()
             if (now == lastDraft) return
             val t = ttl.text.toString().trim()
-            val a = normalizeAmount(amt.text.toString())
+            val a = tomanAmount(amt.text.toString())
             val b = bod.text.toString()
             val cardNow = cardData()
             try {
@@ -1709,7 +1740,7 @@ class NotesActivity : Activity() {
             fromShare ||
                 cat.text.toString() != category ||
                 ttl.text.toString() != title ||
-                normalizeAmount(amt.text.toString()) != normalizeAmount(split.amount) ||
+                normalizeAmount(amt.text.toString()) != normalizeAmount(shownAmount) ||
                 bod.text.toString() != split.text ||
                 cardData() != card0
 
@@ -1742,7 +1773,7 @@ class NotesActivity : Activity() {
         fun save() {
             val c = cat.text.toString().trim()
             val t = ttl.text.toString().trim()
-            val a = normalizeAmount(amt.text.toString())
+            val a = tomanAmount(amt.text.toString())
             val b = joinCardData(cardData(), joinAmount(a, bod.text.toString()))
             if (c.isEmpty() || t.isEmpty()) {
                 toast(getString(R.string.category_title_required))

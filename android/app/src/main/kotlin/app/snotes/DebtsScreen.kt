@@ -59,7 +59,7 @@ class DebtsScreen(private val a: NotesActivity) {
     private fun view(): CalKind = if (tag() == Lang.FA) CalKind.JALALI else CalKind.GREGORIAN
     private fun back(): String = if (Lang.isRtl(tag())) "›" else "‹"
     private fun num(v: Int): String = Lang.localizeDigits(v.toString(), tag())
-    private fun money(v: BigDecimal): String = formatAmount(v, tag())
+    private fun money(v: BigDecimal): String = a.shownMoney(v)
 
     private fun dateText(d: BankDebt, k: Int): String {
         val shown = JalaliDate.convert(d.dueDate(k), d.calendar, view())
@@ -315,7 +315,7 @@ class DebtsScreen(private val a: NotesActivity) {
 
         val name = ui.field(ex?.name ?: draft?.name ?: "", a.getString(R.string.bd_name))
         val monthly = ui.field(
-            ex?.debt?.monthly?.let { Lang.localizeDigits(it.stripTrailingZeros().toPlainString(), tag()) } ?: "",
+            ex?.debt?.monthly?.let { Lang.localizeDigits(a.currency().fromToman(it).toPlainString(), tag()) } ?: "",
             a.getString(R.string.bd_monthly_label),
             ltr = true,
             groupAmount = true,
@@ -374,7 +374,7 @@ class DebtsScreen(private val a: NotesActivity) {
         fun intOf(f: EditText): Int? = JalaliDate.asciiDigits(f.text.toString().trim()).toIntOrNull()
 
         draft?.let {
-            monthly.setText(it.monthly)
+            monthly.setText(Lang.localizeDigits(a.currency().fromTomanText(it.monthly), tag()))
             count.setText(it.count.ifEmpty { "12" })
         }
 
@@ -403,7 +403,7 @@ class DebtsScreen(private val a: NotesActivity) {
                     draftId = null
                 } else {
                     val text = DD_HEADER + DEBT_CATEGORY + "\n" +
-                        "Monthly: " + m + "\n" +
+                        "Monthly: " + a.tomanAmount(m) + "\n" +
                         "Calendar: " + cal.key + "\n" +
                         "First due: " + JalaliDate.format(CalDate(selYear, selMonth, selDay)) + "\n" +
                         "Count: " + count.text.toString().trim()
@@ -451,7 +451,7 @@ class DebtsScreen(private val a: NotesActivity) {
 
         fun save() {
             val n = name.text.toString().trim()
-            val m = parseAmount(monthly.text.toString())
+            val m = parseAmount(a.tomanAmount(monthly.text.toString()))
             val date = JalaliDate.validDate(selYear, selMonth, selDay, cal)
             val c = intOf(count)
             if (n.isEmpty()) {
@@ -506,7 +506,7 @@ class DebtsScreen(private val a: NotesActivity) {
 
         col.addView(ui.label(a.getString(R.string.field_title), 13f, p.muted), ui.lp(bottom = 4))
         col.addView(name, ui.lp(bottom = 16))
-        col.addView(ui.label(a.getString(R.string.bd_monthly_label), 13f, p.muted), ui.lp(bottom = 4))
+        col.addView(ui.label(a.getString(R.string.bd_monthly_label) + " (" + a.unitName() + ")", 13f, p.muted), ui.lp(bottom = 4))
         col.addView(monthly, ui.lp(bottom = 16))
 
         val calName = a.getString(if (cal == CalKind.JALALI) R.string.bd_cal_jalali else R.string.bd_cal_gregorian)

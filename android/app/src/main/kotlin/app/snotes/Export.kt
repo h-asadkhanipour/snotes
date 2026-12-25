@@ -62,7 +62,8 @@ fun buildNoteLines(context: Context, item: ExportItem): List<Line> {
     out.add(Line(item.title.ifEmpty { context.getString(R.string.export_no_title) }, Kind.TITLE))
     out.add(Line(context.getString(R.string.export_category_line, Lang.isolate(item.category)), Kind.META))
     if (item.amount.isNotEmpty()) {
-        out.add(Line(context.getString(R.string.export_amount_line, Lang.isolate(item.amount)), Kind.META))
+        val shown = Lang.isolate(item.amount) + " " + context.getString(Currency.saved(context).nameRes)
+        out.add(Line(context.getString(R.string.export_amount_line, shown), Kind.META))
     }
     item.label?.let { out.add(Line(it, Kind.META)) }
     if (item.body.isNotBlank()) {
@@ -98,7 +99,8 @@ fun buildCategoryLines(context: Context, category: String, items: List<ExportIte
         }
         out.add(
             Line(
-                context.getString(R.string.export_total, Lang.isolate(formatAmount(total, Lang.current(context)))),
+                context.getString(R.string.export_total, Lang.isolate(formatAmount(total, Lang.current(context)))) +
+                    " " + context.getString(Currency.saved(context).nameRes),
                 Kind.TITLE,
             ),
         )
@@ -113,7 +115,8 @@ fun buildCategoryLines(context: Context, category: String, items: List<ExportIte
         out.add(Line("", Kind.RULE))
         out.add(Line(item.title.ifEmpty { context.getString(R.string.export_no_title) }, Kind.TITLE))
         if (item.amount.isNotEmpty()) {
-            out.add(Line(context.getString(R.string.export_amount_line, Lang.isolate(item.amount)), Kind.META))
+            val shown = Lang.isolate(item.amount) + " " + context.getString(Currency.saved(context).nameRes)
+            out.add(Line(context.getString(R.string.export_amount_line, shown), Kind.META))
         }
         item.label?.let { out.add(Line(it, Kind.META)) }
         if (item.body.isNotBlank()) {
