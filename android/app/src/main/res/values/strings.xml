@@ -263,6 +263,11 @@
     <string name="field_card_number">Card number</string>
     <string name="fast_category">Fast notes</string>
     <string name="cards_title">Cards</string>
+    <string name="todo_title">Todo list</string>
+    <string name="todo_item_hint">Task</string>
+    <string name="todo_add_item">Add item</string>
+    <string name="todo_remove_item">Remove item</string>
+    <string name="todo_err_empty">Add at least one item</string>
     <string name="field_owner">Card owner name</string>
     <string name="field_expiry">Expiry (MM/YY)</string>
     <string name="field_cvv2">CVV2</string>

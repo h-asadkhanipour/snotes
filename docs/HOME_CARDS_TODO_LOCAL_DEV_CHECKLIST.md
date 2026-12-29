@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Phase 4 (not started)
+Current phase: Phase 5 (not started)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -16,6 +16,7 @@ In:
 - Always-shown Cards and Todo tiles on the home screen (D4), movable with the existing pin (D11).
 - Centered home tile content.
 - Todo notes as checklists without a title field.
+- Better card scanning from a photo (Phase 7).
 
 ### Out of scope
 - Any change to `notes-core`, `notes-android` or the vault format.
@@ -23,6 +24,7 @@ In:
 - Invoice search rebuilding the screen on every keystroke.
 - A version bump or release.
 - The conflict screen (it shows the stored text of a todo note).
+- Live camera scanning, CameraX and the CAMERA permission (D14).
 
 ## Decisions taken
 - [x] D1: what is one todo note - chosen: a, one list with many items, each with its own checkbox.
@@ -36,6 +38,13 @@ In:
 - [x] D4: what should the home screen show for cards - chosen: b, always Cards and Todo tiles; "i want user can move main type of tiles".
 - [x] D5: should home search find text inside todo items - chosen: a, yes.
 - [x] D11: how the user moves the main tiles - default (change if you disagree): the existing long press pin and unpin; both the Cards and Todo tiles can be pinned like any tile and pinned tiles come first in pin order; no drag and drop.
+- [x] D12: where the card scan phase goes - chosen: a, Phase 7 after Phase 6, so Phase 4 stays next.
+- [x] D13: which scan improvements - chosen: b, tolerant parsing, several passes over the photo, full resolution with a crop to the card, and Persian digits, all in Phase 7.
+- [x] D14: live camera scanning - chosen: a, no; the APK keeps no CAMERA permission and CI still fails if it appears.
+- [x] D15: which fields fail most - chosen: a and c, the card number and the owner name.
+- [x] D16: scan files - chosen: a, the owner pastes `CardOcr.kt`, `CardScan.kt` and their tests; the Phase 7 items get exact names after that. Done: all three were pasted and the items below use their real names.
+- [x] D17: ties in the owner name and the card number - default (change if you disagree): if two owner candidates score the same, the owner stays empty (the user types it); if two numbers pass Luhn, the one higher on the card wins.
+- [x] D18: when to stop extra passes - default (change if you disagree): stop as soon as one pass gives a Luhn-valid number, a valid expiry and an owner; otherwise run all passes.
 
 ## Open decisions
 None
@@ -74,13 +83,13 @@ Commit rule: after the last item of a phase is done and that phase's verificatio
 - [x] Phase 3 commit: "Phase 3: cards tile"
 
 ### Phase 4: Todo data and strings
-- [ ] [logic] New `android/app/src/main/kotlin/app/snotes/TodoList.kt`: `TODO_TITLE = "Todo list"`; `isTodoCategory(name)` for the D7 names (trim, lowercase); `TodoItem(text, done)`.
-- [ ] [logic] Same file, `parseTodo(title, body)`: a title that is not blank, `TODO_TITLE` or `Untitled draft` becomes the first unchecked item; each non-blank body line becomes an item, reading a leading `[ ] ` or `[x] `, otherwise unchecked.
-- [ ] [logic] Same file, `todoBody(items)`: one `[ ] text` or `[x] text` line per non-blank item, newlines inside a text replaced by spaces.
-- [ ] [test] New `android/app/src/test/kotlin/app/snotes/TodoListTest.kt` (JUnit 4): legacy title and lines, round trip, checked state, blank lines, Persian text, category names, `کارت` is not todo.
-- [ ] [strings] Add to both `strings.xml` files: `todo_title` (Todo list / فهرست کارها), `todo_item_hint` (Task / کار), `todo_add_item` (Add item / افزودن مورد), `todo_remove_item` (Remove item / حذف مورد), `todo_err_empty` (Add at least one item / حداقل یک مورد بنویسید).
-- [ ] Phase 4 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
-- [ ] Phase 4 commit: "Phase 4: todo data"
+- [x] [logic] New `android/app/src/main/kotlin/app/snotes/TodoList.kt`: `TODO_TITLE = "Todo list"`; `isTodoCategory(name)` for the D7 names (trim, lowercase); `TodoItem(text, done)`.
+- [x] [logic] Same file, `parseTodo(title, body)`: a title that is not blank, `TODO_TITLE` or `Untitled draft` becomes the first unchecked item; each non-blank body line becomes an item, reading a leading `[ ] ` or `[x] `, otherwise unchecked.
+- [x] [logic] Same file, `todoBody(items)`: one `[ ] text` or `[x] text` line per non-blank item, newlines inside a text replaced by spaces.
+- [x] [test] New `android/app/src/test/kotlin/app/snotes/TodoListTest.kt` (JUnit 4): legacy title and lines, round trip, checked state, blank lines, Persian text, category names, `کارت` is not todo.
+- [x] [strings] Add to both `strings.xml` files: `todo_title` (Todo list / فهرست کارها), `todo_item_hint` (Task / کار), `todo_add_item` (Add item / افزودن مورد), `todo_remove_item` (Remove item / حذف مورد), `todo_err_empty` (Add at least one item / حداقل یک مورد بنویسید).
+- [x] Phase 4 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
+- [x] Phase 4 commit: "Phase 4: todo data"
 
 ### Phase 5: Todo editor
 - [ ] [ui] `NotesActivity.kt`, `showEditor`: add a `todoBox` with one row per item (checkbox tinted `p.primary`, text field, ✕ with `todo_remove_item`) and an "Add item" button; start with one empty row when there are none.
@@ -102,15 +111,40 @@ Commit rule: after the last item of a phase is done and that phase's verificatio
 - [ ] Phase 6 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
 - [ ] Phase 6 commit: "Phase 6: todo checklists on lists"
 
+### Phase 7: Card scan accuracy
+Files: `CardScan.kt` (`parseCardText`, pure text parsing), `CardOcr.kt` (`recognizeCard`, `decodeScaled`, runs ML Kit on a worker thread), `CardScanTest.kt` (JUnit 4). The existing tests must keep passing, including `ownerOnlyWhenExactlyOneNameLine` (two equal candidates give an empty owner). Image code that needs `Bitmap` is not unit tested on the JVM, so its pixel logic is written on `IntArray` in a new `ScanImage.kt` and tested there; the thin `Bitmap` wrappers are checked on a phone.
+- [ ] [scan] `CardScan.kt`, new `latinDigits(s)`: maps Persian `۰`-`۹` and Arabic-Indic `٠`-`٩` to `0`-`9`; `parseCardText` calls it first on the whole text, so number, expiry, CVV and Sheba all accept those digits, also mixed with Latin ones. The bundled Latin recognizer may not return Persian digits at all; this item only converts what it returns (see Risks).
+- [ ] [scan] `CardScan.kt`, `parseCardText`: besides `NUMBER_RE`, build number candidates from four groups of four characters from `[0-9OoIlSB]` separated by spaces, dashes or line breaks, and map the look-alikes (O and o to 0, I and l to 1, S to 5, B to 8) only inside these candidates, never in the rest of the text, so names are not damaged. Candidates that pass Luhn win; among several, the one that appears first in the text (D17); if none passes, the current fallback stays.
+- [ ] [scan] `CardScan.kt`, new `data class OcrLine(text, left, top, right, bottom)` and `orderLines(lines): String`: sort lines into rows (two lines are one row when their vertical centers differ by less than half the smaller line height), order each row by `left`, join a row with a space and rows with a line break. `recognizeCard` builds the text for `parseCardText` from ML Kit lines through this function instead of `text.text`, so groups of four in separate blocks are joined by position.
+- [ ] [scan] New `android/app/src/main/kotlin/app/snotes/ScanImage.kt`: `grayscale(argb: IntArray): IntArray`, `stretchContrast(gray: IntArray): IntArray` (min-max stretch after cutting 1% at each end), `invert(gray)`, and `adaptiveThreshold(gray, width, height, radius, offset): IntArray` using an integral image (local mean). Thin wrappers turn a `Bitmap` into these arrays and back; the `Bitmap` is recycled after use.
+- [ ] [scan] `CardOcr.kt`, `recognizeCard`: run the recognizer on the variants original, contrast-stretched grayscale, inverted, adaptive black-and-white, one after another on the worker thread with `Tasks.await`; each variant bitmap is recycled right after its pass; one failed pass does not stop the others. Stop early under D18.
+- [ ] [scan] `CardScan.kt`, new `pickBest(results: List<ScanResult>): ScanResult`: per field, prefer values that validate (number: Luhn; expiry: month 01-12; Sheba: the checksum from `CardNumber.kt`, or a new `isValidSheba` there if none exists); among valid values take the most frequent, ties go to the earlier pass; fields that never validate fall back to the most frequent non-empty value. `usable` in `CardOcr.kt` stays as the final check.
+- [ ] [scan] `CardOcr.kt`, `decodeScaled`: raise the limit from `MAX_SIDE = 2000` to a new `MAX_SIDE_FULL = 3000` for the working bitmap. Pass 1 runs on a copy scaled to 2000 px (as today). From its lines compute the union box of all text, add a 5% margin, map it to the 3000 px bitmap, and if the box covers less than 70% of the image, crop to it; the later passes run on the crop variants. If decoding or cropping throws, including `OutOfMemoryError`, fall back to the 2000 px bitmap without a crop. The photo file is still deleted in the `finally` as now.
+- [ ] [scan] `ScanImage.kt`, new `unionBox(lines: List<OcrLine>, width, height, margin): IntArray?` (left, top, right, bottom, clamped, null for no lines), pure and tested.
+- [ ] [scan] Persian digits: see `latinDigits` above; also check `CardNumber.kt` for the same mapping and reuse it instead of a second copy if one exists.
+- [ ] [scan] `CardScan.kt`, owner: clean each line first (uppercase, drop every character except `A-Z`, space and `.`, collapse spaces, trim), then test `OWNER_RE`, so `Ali  Rezaei,` or `ALI REZAEI.` is found. A cleaned line with a word from `NOT_A_NAME` is rejected.
+- [ ] [scan] Same place: extend `NOT_A_NAME` with `MELLI`, `MELLAT`, `SADERAT`, `PASARGAD`, `PARSIAN`, `SAMAN`, `TEJARAT`, `REFAH`, `KESHAVARZI`, `SEPAH`, `MASKAN`, `SHAHR`, `AYANDEH`, `SINA`, `KARAFARIN`, `SARMAYEH`, `NOVIN`, `IRAN`, `ISLAMIC`, `REPUBLIC`, `CVV`, `CVV2`, `EXP`, `DATE`, `SHABA`.
+- [ ] [scan] Same place: replace "exactly one name line" with scoring. Score = 2 for exactly 2 or 3 words, +2 when the line comes after the card number line in the text, +1 when every word has at least 2 letters. The best line is the owner only when its score is higher than every other candidate (D17); equal top scores give an empty owner. `pickBest` also takes the most frequent owner across passes.
+- [ ] [test] `CardScanTest.kt`: Persian digits and Arabic-Indic digits in the number, expiry and Sheba; mixed Persian and Latin digits; look-alike letters inside number candidates (`4I11 1111 1111 111l`) while a name like `BOSS ALI` is not changed; groups of four on separate lines; two Luhn-valid numbers (the first wins); one valid and one invalid number.
+- [ ] [test] `CardScanTest.kt`: `orderLines` joins two boxes on the same row left to right and keeps rows apart; owner with punctuation and double spaces; owner after the number beats a name line before it; two equal owner candidates give an empty owner; bank names are rejected; `pickBest` prefers a valid number over a more frequent invalid one, takes the most frequent valid value, and falls back to non-empty values.
+- [ ] [test] New `ScanImageTest.kt`: `grayscale`, `stretchContrast`, `invert`, `adaptiveThreshold` on small `IntArray` images (a dark digit on a light card and the reverse), and `unionBox` with margin and clamping.
+- [ ] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`: mention the improved scan, if the text there describes it.
+- [ ] Phase 7 verification: `git diff --check` prints nothing; `rg -n "CAMERA" android/app/src/main/AndroidManifest.xml` prints nothing.
+- [ ] Phase 7 commit: "Phase 7: card scan accuracy"
+
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.
 - [ ] On a phone or emulator, in English and Persian: the round + is in the same place on home, category, debts, people, cheques and invoices.
 - [ ] Tile content is centered in light and dark, with large font size, a long name, and a pinned conflicted tile.
 - [ ] With no card notes, the Cards tile opens an empty list and + shows the card fields.
 - [ ] An old todo note shows its title as the first item; ticking survives lock and unlock; a todo draft reopens; export shows the boxes.
+- [ ] A card that failed to scan before is now read; the manifest still has no CAMERA permission.
 
 ## Risks and open questions
 - [ ] Kotlin errors show only after a push, because phase commits are not compiled on the phone.
 - [ ] Each tick adds a record to the vault file, and there is no compaction yet.
 - [ ] An older app version shows a saved todo note with the title `Todo list` and `[ ]` lines.
 - [ ] A very long list makes a tall card on the category screen.
+- [ ] Phase 7: the owner has not said which kinds of cards fail, so the passes are chosen for the usual causes (low contrast, colored plates, small digits); if one kind stays unread after Phase 7, add an item for it.
+- [ ] Phase 7: the offline Latin recognizer may not read Persian digits at all; `latinDigits` only converts what it returns. Check on a real card with Persian digits in the final verification.
+- [ ] Phase 7: up to four recognizer passes plus a 3000 px bitmap make a scan slower and use more memory; the crop and the early stop (D18) limit this, and `OutOfMemoryError` falls back to the 2000 px path.
