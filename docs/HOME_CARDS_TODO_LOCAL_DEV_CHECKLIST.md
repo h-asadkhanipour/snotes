@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Phase 16 (Phases 1-15 done)
+Current phase: Phase 17 (Phases 1-16 done)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -210,12 +210,12 @@ Finding: on the emulator (Persian) the settings icon sits next to the title, the
 - [x] Phase 15 commit: "Phase 15: header, RTL and vector icons"
 
 ### Phase 16: Todo Done screen and name
-- [ ] [ui] Ticked items leave the open list; ✓ icon in the todo category header opens the Done screen (D23).
-- [ ] [strings] «لیست کارها» everywhere (D25).
-- [ ] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`: the Done screen (D23); `USAGE.fa.md` also still says «فهرست کارها» (D25).
-- [ ] [test] `TodoListTest.kt` for any new pure helper.
-- [ ] Phase 16 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
-- [ ] Phase 16 commit: "Phase 16: todo done screen"
+- [x] [ui] Ticked items leave the open list; ✓ icon in the todo category header opens the Done screen (D23). `NotesActivity.kt`: `noteCard` shows only open items (original indices kept for `tickTodo`); `header(..., doneAction)` adds the ✓ button (new `ic_done.xml`) before the settings icon; `showTodoDone` and `fillDone` list the ticked items of all notes of the category, tapping one unticks it (`redrawList` knows the Done screen through `doneHost`); a note with only ticked items shows `todo_all_done`.
+- [x] [strings] «لیست کارها» everywhere (D25): `values-fa` `todo_title` changed; new `todo_done_title`, `todo_all_done`, `todo_done_empty_title`, `todo_done_empty_hint` in both files.
+- [x] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`: the Done screen (D23); `USAGE.fa.md` now says «لیست کارها» (D25).
+- [x] [test] `TodoListTest.kt`: no new pure helper this phase, so no new test.
+- [x] Phase 16 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing; `gradle -p android testDebugUnitTest assembleDebug` builds.
+- [x] Phase 16 commit: "Phase 16: todo done screen"
 
 ### Phase 17: Rent and Fast notes tiles
 - [ ] [ui] Always-shown Rent tile (D26), as for Cards and Todo.
@@ -238,6 +238,7 @@ Finding: on the emulator (Persian) the settings icon sits next to the title, the
 - [x] On the laptop, the emulator `snotes_api34` is listed by `adb devices` and `adb install` installs the APK without a crash at install (Phase 14).
 - [ ] On the laptop, the checks above are done on the emulator (open the app, home tiles, todo, cards).
 - [ ] On the emulator, in English and Persian: header order, back arrow direction, todo row order and the vector tile and pin icons look right (Phase 15).
+- [ ] On the emulator, in English and Persian: ticking an item moves it to the Done screen, unticking there brings it back, a fully ticked note shows "All done", and the ✓ icon is in the todo category header (Phase 16).
 
 ## Risks and open questions
 - [x] Kotlin errors show only after a push, because phase commits are not compiled on the phone. Compiled locally in Phase 11: build and unit tests succeed; CI is still to be seen after the push.
@@ -247,6 +248,7 @@ Finding: on the emulator (Persian) the settings icon sits next to the title, the
 - [ ] An older app version shows a saved todo note with the title `Todo list` and `[ ]` lines.
 - [ ] A very long list makes a tall card on the category screen.
 - [ ] A tick that is tapped while another save is still running is ignored (the checkbox does not change); the user taps again.
+- [ ] Phase 16: the Done screen lists only readable todo notes (conflicted or unreadable ones are skipped), and the open list and home search show open items only, although search also matches ticked item text.
 - [x] Phase 4 commit missed `TodoListTest.kt` and `TodoList.kt` may have held a copy of it (a missing `=== END ===` in my reply). Fixed in Phase 5: both files are written again and the Phase 5 verification greps for stray `=== FILE` lines.
 - [ ] Phase 7: the owner has not said which kinds of cards fail, so the passes are chosen for the usual causes (low contrast, colored plates, small digits); if one kind stays unread after Phase 7, add an item for it.
 - [ ] Phase 7: the offline Latin recognizer may not read Persian digits at all; `latinDigits` only converts what it returns. Check on a real card with Persian digits in the final verification.

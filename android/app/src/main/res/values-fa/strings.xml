@@ -263,11 +263,15 @@
     <string name="field_card_number">شماره کارت</string>
     <string name="fast_category">یادداشت سریع</string>
     <string name="cards_title">کارت&#8204;ها</string>
-    <string name="todo_title">فهرست کارها</string>
+    <string name="todo_title">لیست کارها</string>
     <string name="todo_item_hint">کار</string>
     <string name="todo_add_item">افزودن مورد</string>
     <string name="todo_remove_item">حذف مورد</string>
     <string name="todo_err_empty">حداقل یک مورد بنویسید</string>
+    <string name="todo_done_title">انجام&#8204;شده&#8204;ها</string>
+    <string name="todo_all_done">همه انجام شد</string>
+    <string name="todo_done_empty_title">هنوز موردی انجام نشده</string>
+    <string name="todo_done_empty_hint">موردهایی که تیک بزنید اینجا می&#8204;آیند. برای برگرداندن یک مورد روی آن بزنید.</string>
     <string name="field_owner">نام صاحب کارت</string>
     <string name="field_expiry">تاریخ انقضا (ماه/سال)</string>
     <string name="field_cvv2">CVV2</string>

@@ -43,7 +43,8 @@ Secure Notes keeps your notes, cards, receipts and to-dos in an encrypted vault 
 
 - The categories "todo", "to-do", "todos", "tasks" and their Persian names (کار, کارها, لیست کارها) hold checklists. The Todo tile is always shown, like the Cards tile, and you can pin it.
 - A todo note has no title. It is one list of items, each with its own checkbox. In the editor, write an item in each row, tap "Add item" for another row, and tap ✕ to remove a row. You need at least one item to save.
-- On the category screen each note shows its items with checkboxes. Tap an item row to tick or untick it; the box changes after the change is saved. Tap anywhere else on the card to open the editor.
+- On the category screen each note shows its open items with checkboxes. Tap an item row to tick it; after the change is saved, the item leaves the list and goes to the Done screen. Tap anywhere else on the card to open the editor. A note whose items are all ticked shows "All done".
+- The ✓ button in the header of the todo category opens the Done screen: the ticked items of all notes in that category. Tap an item there to bring it back to the open list.
 - An old todo note that has a title keeps working: the title becomes the first item and each line of the text another item. The note is rewritten only when you tick an item or save it.
 - Search finds the text of todo items, on the home screen and inside the category.
 - "Export this note" and "Export this category" write unticked items as ☐ and ticked items as ☑.

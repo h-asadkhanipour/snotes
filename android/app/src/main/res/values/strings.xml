@@ -268,6 +268,10 @@
     <string name="todo_add_item">Add item</string>
     <string name="todo_remove_item">Remove item</string>
     <string name="todo_err_empty">Add at least one item</string>
+    <string name="todo_done_title">Done</string>
+    <string name="todo_all_done">All done</string>
+    <string name="todo_done_empty_title">Nothing done yet</string>
+    <string name="todo_done_empty_hint">Items you tick appear here. Tap one to bring it back.</string>
     <string name="field_owner">Card owner name</string>
     <string name="field_expiry">Expiry (MM/YY)</string>
     <string name="field_cvv2">CVV2</string>

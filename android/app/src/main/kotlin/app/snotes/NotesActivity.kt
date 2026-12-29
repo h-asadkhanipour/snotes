@@ -139,6 +139,9 @@ class NotesActivity : Activity() {
     private var amountInfo: AmountInfo? = null
     private var screenId = 0
 
+    // The list of the Done screen of a todo category, while that screen is shown.
+    private var doneHost: LinearLayout? = null
+
     // A receipt or text that another app shared in, waiting for the vault to be unlocked.
     private var pendingShare: Shared? = null
     private var sharedAt = 0L
@@ -294,6 +297,7 @@ class NotesActivity : Activity() {
     @Suppress("DEPRECATION")
     internal fun show(view: View) {
         screenId++
+        doneHost = null
         handler.removeCallbacksAndMessages(null)
         editorFlush = null
         setContentView(view)
@@ -986,6 +990,7 @@ class NotesActivity : Activity() {
         subtitle: String,
         back: (() -> Unit)?,
         userTitle: Boolean = false,
+        doneAction: (() -> Unit)? = null,
     ): LinearLayout {
         // Physical order on every language: [back] [lock] [title ...] [settings].
         // The settings icon is always top right (D21); only the back arrow flips in RTL.
@@ -1010,6 +1015,12 @@ class NotesActivity : Activity() {
             ui.label(subtitle, 14f, p.muted).apply { textAlignment = View.TEXT_ALIGNMENT_VIEW_START },
         )
         row.addView(titles, ui.lp(width = 0, weight = 1f))
+        if (doneAction != null) {
+            row.addView(
+                ui.iconButton(R.drawable.ic_done, getString(R.string.todo_done_title)) { doneAction() },
+                ui.lp(width = dp(44), height = dp(44), start = 8),
+            )
+        }
         row.addView(
             ui.iconButton(R.drawable.ic_settings, getString(R.string.settings)) { showSettings() },
             ui.lp(width = dp(44), height = dp(44), start = 8),
@@ -1280,7 +1291,13 @@ class NotesActivity : Activity() {
 
         val subtitle = resources.getQuantityString(R.plurals.notes_count, inCat.size, num(inCat.size))
         col.addView(
-            header(displayCategory(cat), subtitle, { goHome() }, userTitle = cat != DRAFT_CATEGORY),
+            header(
+                displayCategory(cat),
+                subtitle,
+                { goHome() },
+                userTitle = cat != DRAFT_CATEGORY,
+                doneAction = if (isTodoCategory(cat)) ({ showTodoDone(cat) }) else null,
+            ),
             ui.lp(bottom = 12),
         )
 
@@ -1456,7 +1473,14 @@ class NotesActivity : Activity() {
     /** Redraws the list that is on screen after a note changed in place. */
     private fun redrawList() {
         val cat = openCategory
-        if (cat != null) fillCategory(notes.filter { it.category == cat }) else fillHome()
+        val done = doneHost
+        if (cat != null && done != null) {
+            fillDone(done, cat)
+        } else if (cat != null) {
+            fillCategory(notes.filter { it.category == cat })
+        } else {
+            fillHome()
+        }
     }
 
     /** Flips one item of a todo note. The checkbox changes only after the save worked. */
@@ -1477,6 +1501,47 @@ class NotesActivity : Activity() {
                 if (token == screenId) redrawList()
             },
         )
+    }
+
+    /** The Done screen of a todo category: the ticked items of all its notes. Tapping one unticks it. */
+    private fun showTodoDone(cat: String) {
+        onBack = { showBrowse() }
+        val col = ui.column().apply { setPadding(dp(16), dp(20), dp(16), dp(32)) }
+        val top = ui.row()
+        top.addView(
+            ui.iconButton(R.drawable.ic_arrow_back, getString(R.string.back)) { showBrowse() },
+            ui.lp(width = dp(44), height = dp(44), end = 12),
+        )
+        top.addView(
+            ui.label(getString(R.string.todo_done_title), 28f, bold = true),
+            ui.lp(width = 0, weight = 1f),
+        )
+        col.addView(top, ui.lp(bottom = 16))
+        val box = ui.column()
+        col.addView(box, ui.lp())
+        show(scrolled(col))
+        doneHost = box
+        fillDone(box, cat)
+    }
+
+    private fun fillDone(box: LinearLayout, cat: String) {
+        box.removeAllViews()
+        var count = 0
+        for (n in notes.filter { it.category == cat }) {
+            val items = todoItemsOf(n) ?: continue
+            val done = items.withIndex().filter { it.value.done }
+            if (done.isEmpty()) continue
+            val card = ui.card()
+            for (entry in done) card.addView(todoRow(n, items, entry.index), ui.lp())
+            box.addView(card, ui.lp(bottom = 10))
+            count++
+        }
+        if (count == 0) {
+            box.addView(
+                ui.emptyState(getString(R.string.todo_done_empty_title), getString(R.string.todo_done_empty_hint)),
+                ui.lp(top = 12),
+            )
+        }
     }
 
     private fun todoRow(n: NoteRow, items: List<TodoItem>, index: Int): View {
@@ -1519,13 +1584,18 @@ class NotesActivity : Activity() {
             card.addView(top, ui.lp(bottom = 8))
         }
         val todo = todoItemsOf(n)
+        val openItems = todo?.withIndex()?.filter { !it.value.done }.orEmpty()
         val line = ui.row()
-        if (todo != null && todo.isNotEmpty()) {
+        if (todo != null && openItems.isNotEmpty()) {
             val list = ui.column()
-            for (index in todo.indices) list.addView(todoRow(n, todo, index), ui.lp())
+            for (entry in openItems) list.addView(todoRow(n, todo, entry.index), ui.lp())
             line.addView(list, ui.lp(width = 0, weight = 1f))
         } else {
-            val shown = if (isTodoCategory(n.category)) getString(R.string.todo_title) else n.title
+            val shown = when {
+                todo != null && todo.isNotEmpty() -> getString(R.string.todo_all_done)
+                isTodoCategory(n.category) -> getString(R.string.todo_title)
+                else -> n.title
+            }
             line.addView(ui.label(shown, 17f, bold = true, userText = true), ui.lp(width = 0, weight = 1f))
         }
         if (amount != null) {

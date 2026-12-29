@@ -189,7 +189,8 @@ The categories listed in `isTodoCategory` (`todo`, `to-do`, `todos`, `tasks`, `�
 
 - An old todo note with a title is read by `parseTodo`: the title becomes the first unchecked item and every non-blank body line another. The note is rewritten only when an item is ticked or the note is saved.
 - The Todo tile is always shown, like the Cards tile, and can be pinned. An empty tile opens an empty category.
-- On the category screen a note that is not in conflict shows its items with checkboxes. Tapping an item row saves the change with `NativeVault.edit` in the background and redraws the list; the checkbox changes only after a successful save. Each tick adds a record to the device's vault file, and there is no compaction yet.
+- On the category screen a note that is not in conflict shows its open (not ticked) items with checkboxes. Tapping an item row saves the change with `NativeVault.edit` in the background and redraws the list; the item leaves the open list only after a successful save. Each tick adds a record to the device's vault file, and there is no compaction yet.
+- The ✓ button (`ic_done`) in the header of a todo category opens the Done screen (`showTodoDone`, `fillDone`): the ticked items of all notes of the category. Tapping one unticks it with the same save and it returns to the open list. A note whose items are all ticked shows "All done". The stored `[x]` lines do not change.
 - Home and category search match the text of the items.
 - Exports write `☐ text` and `☑ text` lines under the title `Todo list` (translated on screen).
 - A todo draft is kept as the `Untitled draft` title with the item lines after the draft header.
