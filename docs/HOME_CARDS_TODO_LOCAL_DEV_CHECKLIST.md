@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Final verification (Phases 1-10 done, waiting for the push)
+Current phase: Final verification (Phases 1-11 done, waiting for the push)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -157,6 +157,13 @@ Finding: on the owner's Fedora 45 laptop `sudo dnf install java-17-openjdk-devel
 - [x] Phase 10 verification: `git diff --check` prints nothing; `rg -n "jdk-17|api.adoptium" docs/LOCAL_DEVELOPMENT.md` shows the new lines; `gradle --version` prints Gradle 8.9 and a JVM of version 17.
 - [x] Phase 10 commit: "Phase 10: local guide JDK 17 tarball"
 
+### Phase 11: Local guide, first local build
+Finding: on the owner's laptop, with JDK 17 from `~/tools/jdk-17`, `gradle -p android testDebugUnitTest` and `gradle -p android assembleDebug` both end with `BUILD SUCCESSFUL`, so the Kotlin code of Phases 2 to 7 compiles and the unit tests pass. The first try failed with `25.0.5.1` because the command ran in a shell that still had the old Java, and the guide did not say to reload `~/.bashrc`. The build prints one warning: `onBackPressed` is deprecated (`NotesActivity.kt`, line 248).
+- [x] [docs] `docs/LOCAL_DEVELOPMENT.md`, "Common errors": the `25.0.5.1` entry says to run `source ~/.bashrc` or open a new terminal, then `gradle --stop`.
+- [x] [docs] Same file: what a successful build looks like, the harmless `onBackPressed` warning, and `gradle -p android` from the repo root.
+- [x] Phase 11 verification: `git diff --check` prints nothing; `rg -n "source ~/.bashrc|BUILD SUCCESSFUL" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
+- [x] Phase 11 commit: "Phase 11: local guide first build"
+
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.
 - [ ] On a phone or emulator, in English and Persian: the round + is in the same place on home, category, debts, people, cheques and invoices.
@@ -164,10 +171,12 @@ Finding: on the owner's Fedora 45 laptop `sudo dnf install java-17-openjdk-devel
 - [ ] With no card notes, the Cards tile opens an empty list and + shows the card fields.
 - [ ] An old todo note shows its title as the first item; ticking survives lock and unlock; a todo draft reopens; export shows the boxes.
 - [ ] A card that failed to scan before is now read; the manifest still has no CAMERA permission.
-- [ ] On the laptop, the updated `docs/LOCAL_DEVELOPMENT.md` works from a new terminal: JDK 17 is active, Gradle builds in `android/`, the emulator is listed by `adb devices`, the APK installs.
+- [x] On the laptop, JDK 17 is active and Gradle builds in `android/` (`testDebugUnitTest` and `assembleDebug` succeed, Phase 11).
+- [ ] On the laptop, the emulator is listed by `adb devices` and `adb install` installs the APK; then the checks above are done on the emulator.
 
 ## Risks and open questions
-- [ ] Kotlin errors show only after a push, because phase commits are not compiled on the phone.
+- [x] Kotlin errors show only after a push, because phase commits are not compiled on the phone. Compiled locally in Phase 11: build and unit tests succeed; CI is still to be seen after the push.
+- [ ] `NotesActivity.kt`, line 248: `onBackPressed` is deprecated (a warning only; not in scope, fix later if wanted).
 - [ ] Each tick adds a record to the vault file, and there is no compaction yet.
 - [ ] An older app version shows a saved todo note with the title `Todo list` and `[ ]` lines.
 - [ ] A very long list makes a tall card on the category screen.

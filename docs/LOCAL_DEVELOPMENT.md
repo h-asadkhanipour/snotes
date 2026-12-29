@@ -104,11 +104,13 @@ gradle assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+A successful run ends with `BUILD SUCCESSFUL` for both Gradle commands. The warning `'fun onBackPressed(): Unit' is deprecated` is expected and harmless. From the repo root you can also run `gradle -p android testDebugUnitTest` and `gradle -p android assembleDebug` instead of `cd android`.
+
 ## Common errors
 
 - `Directory ... does not contain a Gradle build`: you ran `gradle` in the repo root. Run `cd android` first.
 - `JAVA_HOME is set to an invalid directory`: `~/.bashrc` points to a JDK folder that does not exist. Delete that `JAVA_HOME` line, or install Temurin 17 into `~/tools/jdk-17` as described in "Install Gradle 8.9", then open a new terminal.
-- The build fails and "What went wrong" shows only a version such as `25.0.5.1`: Gradle is running on a JDK newer than 17. See "Install Gradle 8.9" for the JDK 17 and `JAVA_HOME` steps.
+- The build fails and "What went wrong" shows only a version such as `25.0.5.1`: Gradle is running on a JDK newer than 17. See "Install Gradle 8.9" for the JDK 17 and `JAVA_HOME` steps. A terminal that was opened before the `JAVA_HOME` line was added to `~/.bashrc` still uses the old Java: run `source ~/.bashrc` or open a new terminal, then `gradle --stop`.
 - `gradle: command not found`: Gradle 8.9 is not installed or `~/.bashrc` was not reloaded. See "Install Gradle 8.9", then open a new terminal.
 - `adb: no devices/emulators found`: no emulator is running, or `adb` is not on `PATH`. Start the emulator in Device Manager and run `adb devices` until it shows `device`. If `gradle assembleDebug` failed, there is no APK to install either.
 - The app crashes on start in the emulator: the `x86_64` native library was not built. Run the `cargo ndk` command again, then `gradle assembleDebug`.
