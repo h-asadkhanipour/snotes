@@ -999,9 +999,10 @@ class NotesActivity : Activity() {
         back: (() -> Unit)?,
         userTitle: Boolean = false,
         doneAction: (() -> Unit)? = null,
+        showGlobalActions: Boolean = true,
     ): LinearLayout {
         // Physical order on every language: [back] [lock] [title ...] [settings].
-        // The settings icon is always top right (D21); only the back arrow flips in RTL.
+        // Category screens can hide the lock/settings actions, while the home keeps them.
         val rtl = Lang.isRtl(Lang.current(this))
         val row = ui.row().apply { layoutDirection = View.LAYOUT_DIRECTION_LTR }
         if (back != null) {
@@ -1009,10 +1010,12 @@ class NotesActivity : Activity() {
             backButton.layoutDirection = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             row.addView(backButton, ui.lp(width = dp(44), height = dp(44), end = 8))
         }
-        row.addView(
-            ui.iconButton(R.drawable.ic_lock, getString(R.string.lock_button)) { lockNow() },
-            ui.lp(width = dp(44), height = dp(44), end = 12),
-        )
+        if (showGlobalActions) {
+            row.addView(
+                ui.iconButton(R.drawable.ic_lock, getString(R.string.lock_button)) { lockNow() },
+                ui.lp(width = dp(44), height = dp(44), end = 12),
+            )
+        }
         val titles = ui.column()
         titles.addView(
             ui.label(title, 28f, bold = true, userText = userTitle).apply {
@@ -1029,10 +1032,12 @@ class NotesActivity : Activity() {
                 ui.lp(width = dp(44), height = dp(44), start = 8),
             )
         }
-        row.addView(
-            ui.iconButton(R.drawable.ic_settings, getString(R.string.settings)) { showSettings() },
-            ui.lp(width = dp(44), height = dp(44), start = 8),
-        )
+        if (showGlobalActions) {
+            row.addView(
+                ui.iconButton(R.drawable.ic_settings, getString(R.string.settings)) { showSettings() },
+                ui.lp(width = dp(44), height = dp(44), start = 8),
+            )
+        }
         return row
     }
 
@@ -1308,6 +1313,7 @@ class NotesActivity : Activity() {
                 { goHome() },
                 userTitle = cat != DRAFT_CATEGORY,
                 doneAction = if (isTodoCategory(cat)) ({ showTodoDone(cat) }) else null,
+                showGlobalActions = false,
             ),
             ui.lp(bottom = 12),
         )
