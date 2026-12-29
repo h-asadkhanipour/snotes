@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Final verification (Phases 1-14 done, waiting for the push)
+Current phase: Phase 16 (Phases 1-15 done)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -20,7 +20,7 @@ In:
 
 ### Out of scope
 - Any change to `notes-core`, `notes-android` or the vault format.
-- Other home screen redesign (header, "New category" button, search, colors).
+- Other home screen redesign ("New category" button, search, colors). The header is in scope only for moving the settings icon (D21) and the vector icons (D24).
 - Invoice search rebuilding the screen on every keystroke.
 - A version bump or release.
 - The conflict screen (it shows the stored text of a todo note).
@@ -47,6 +47,16 @@ In:
 - [x] D18: when to stop extra passes - default (change if you disagree): stop as soon as one pass gives a Luhn-valid number, a valid expiry and an owner; otherwise run all passes.
 - [x] D19: how the guide covers Gradle and the emulator - chosen by the owner: Gradle 8.9 from the official zip in `~/tools/gradle-8.9` with a PATH line in `~/.bashrc`; the emulator and SDK come from Android Studio (SDK Manager and Device Manager), which the owner already has.
 - [x] D20: where JDK 17 comes from - chosen: b, the Temurin 17 tarball from adoptium.net unpacked into `~/tools/jdk-17`, with `JAVA_HOME="$HOME/tools/jdk-17"` in `~/.bashrc`; Fedora 45 dnf only has JDK 25 and 27, so the Phase 9 `java-17-openjdk-devel` step does not work there.
+
+- [x] D21: where the settings icon goes - chosen: a, physically top right on every language; the title and the lock button go to the left side of the header. This replaces the old "header is out of scope" line for this item only.
+- [x] D22: RTL problems - chosen: a and b, audit the code of every screen (header order, back arrow, button order) and the todo editor row (checkbox, field, ✕ order, text alignment). The owner did not name screens, so all screens are checked.
+- [x] D23: how a ticked todo item behaves - chosen: a, it leaves the open list and goes to a Done screen opened by a ✓ icon in the header of the todo category screen; unticking it there brings it back. Stored `[x]` lines do not change.
+- [x] D24: icons - chosen: a, real vector icons (back, settings, lock, add, tile icons), larger and in the app color; vector arrows flip in RTL.
+- [x] D25: Persian name of the todo category - chosen: a, «لیست کارها» everywhere (tile, category screen, editor, export title), replacing «فهرست کارها».
+- [x] D26: rent tile - default (change if you disagree): the `rent` category gets an always-shown tile like Cards and Todo (stored name does not change, shown as «اجاره» / "Rent"), pinnable with the existing pin (D11); search and export work as for any category.
+- [x] D27: Fast notes tile - default (change if you disagree): the Fast notes category gets an always-shown tile like Cards, Todo and Rent (D4, D26), pinnable (D11). Its Persian name is «یادداشت‌های سریع» everywhere (tile, category screen, editor, export, docs); old notes stored under «یادداشت سریع» still belong to it.
+
+- [x] D28: todo row order - default (change if you disagree): the todo editor row and the todo rows on lists are laid out physically the same in English and Persian: checkbox on the left, text in the middle, ✕ on the right; the text itself follows its language.
 
 ## Open decisions
 None
@@ -187,6 +197,36 @@ Finding: the emulator `snotes_api34` was started from a terminal and `adb device
 - [x] Phase 14 verification: `git diff --check` prints nothing; `rg -n "VERSION_DOWNGRADE|0.0.0-dev" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
 - [x] Phase 14 commit: "Phase 14: local guide first emulator install"
 
+### Phase 15: Header, RTL and vector icons
+Finding: on the emulator (Persian) the settings icon sits next to the title, the back arrow "‹" is tiny, the tile icons are small emoji in boxes, and the todo editor row has the checkbox on the right and ✕ on the left. Exact file items are written after the files are pasted.
+- [x] [ui] Back arrow as a vector (D24): new `res/drawable/ic_arrow_back.xml` (autoMirrored, flips in RTL), new `Ui.iconButton(icon, description, onClick)` (44dp round button, tinted with `p.text`); the `header(...)` of `DebtsScreen.kt`, `PeopleScreen.kt` and `ChequesScreen.kt` uses it, and the unused `back()` text arrows are removed there. Built and installed on the emulator.
+- [x] [ui] RTL audit, part 1 (D22): the three screens above had inconsistent title direction (Cheques forced first-strong on interface titles; Debts and People used the app language for names the user typed). `header(title, userText = false)` now takes a flag; list titles are interface text, detail titles are user text; the Debts list row name is user text. Export.kt, Lang.kt, Money.kt, HomeSettings.kt, Theme.kt checked, no change needed.
+- [x] [ui] Header (D21): `NotesActivity.kt` `header(...)` is a forced left-to-right row: [back] [lock] [title and subtitle, left aligned] [settings]; settings is physically top right in both languages; only the back arrow flips in Persian. Built and installed on the emulator, not yet checked by eye.
+- [x] [ui] Vector icons (D24): new `ic_settings`, `ic_lock`, `ic_add`, `ic_close`; the round + (`Ui.fab`) is an `ImageView`; the About and language picker back buttons, the Invoices back buttons and the todo ✕ use icons. No text arrows remain in the Kotlin code.
+- [x] [ui] RTL audit, part 2 (D22): header order, back arrows, todo row order (D28), Invoices list titles are interface text (were forced first-strong).
+- [x] [ui] Tile icons as vectors (D24): `categoryIcon` in `Tiles.kt` returns vector drawables `ic_cat_*` (folder, card, check, home, receipt, bank, people, cheque, bolt, draft, money) in the app color; the 📌 mark is now `ic_pin`.
+- [x] [ui] RTL audit, part 3 (D22): `DatePickerRow.kt` and `CardBoxes.kt` checked, no change needed: both rows are forced left to right (year, month, day; the four card boxes) and the card boxes use English digits.
+- [x] Phase 15 verification: `git diff --check` prints nothing.
+- [x] Phase 15 commit: "Phase 15: header, RTL and vector icons"
+
+### Phase 16: Todo Done screen and name
+- [ ] [ui] Ticked items leave the open list; ✓ icon in the todo category header opens the Done screen (D23).
+- [ ] [strings] «لیست کارها» everywhere (D25).
+- [ ] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`: the Done screen (D23); `USAGE.fa.md` also still says «فهرست کارها» (D25).
+- [ ] [test] `TodoListTest.kt` for any new pure helper.
+- [ ] Phase 16 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
+- [ ] Phase 16 commit: "Phase 16: todo done screen"
+
+### Phase 17: Rent and Fast notes tiles
+- [ ] [ui] Always-shown Rent tile (D26), as for Cards and Todo.
+- [ ] [ui] Always-shown Fast notes tile (D27): `fillHome` adds it when no category passes `isFastCategory`; `showBrowse` opens it when empty; `categoryIcon` knows the new Persian name; `isFastCategory` accepts «یادداشت‌های سریع» and the old «یادداشت سریع».
+- [ ] [strings] `values-fa/strings.xml` `fast_category` becomes «یادداشت‌های سریع»; check docs and tests for the old name (D27).
+- [ ] [strings] `rent_title` in both `strings.xml` files.
+- [ ] [ui] Spoken description for the tile pin icon (`ic_pin` has none): new string in both `strings.xml` files, set as `contentDescription` in `Tiles.kt`.
+- [ ] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`.
+- [ ] Phase 17 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
+- [ ] Phase 17 commit: "Phase 17: rent and fast notes tiles"
+
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.
 - [ ] On a phone or emulator, in English and Persian: the round + is in the same place on home, category, debts, people, cheques and invoices.
@@ -197,10 +237,12 @@ Finding: the emulator `snotes_api34` was started from a terminal and `adb device
 - [x] On the laptop, JDK 17 is active and Gradle builds in `android/` (`testDebugUnitTest` and `assembleDebug` succeed, Phase 11).
 - [x] On the laptop, the emulator `snotes_api34` is listed by `adb devices` and `adb install` installs the APK without a crash at install (Phase 14).
 - [ ] On the laptop, the checks above are done on the emulator (open the app, home tiles, todo, cards).
+- [ ] On the emulator, in English and Persian: header order, back arrow direction, todo row order and the vector tile and pin icons look right (Phase 15).
 
 ## Risks and open questions
 - [x] Kotlin errors show only after a push, because phase commits are not compiled on the phone. Compiled locally in Phase 11: build and unit tests succeed; CI is still to be seen after the push.
 - [ ] `NotesActivity.kt`, line 248: `onBackPressed` is deprecated (a warning only; not in scope, fix later if wanted).
+- [x] Phase 15: the first build failed because Part 2 of my reply had only one `=== END ===`, so all the icon files were written into `ic_cat_folder.xml`. Fixed: every file now has its own end line.
 - [ ] Each tick adds a record to the vault file, and there is no compaction yet.
 - [ ] An older app version shows a saved todo note with the title `Todo list` and `[ ]` lines.
 - [ ] A very long list makes a tall card on the category screen.

@@ -35,7 +35,7 @@ class InvoicesScreen(private val a: NotesActivity) {
     private var dateFilter = 0
 
     private fun tag(): String = Lang.current(a)
-    private fun back(): String = if (Lang.isRtl(tag())) "›" else "‹"
+
     private fun currency(): Currency = Currency.saved(a)
 
     /** Invoice values are stored in rial; this shows one in the chosen unit. */
@@ -49,8 +49,11 @@ class InvoicesScreen(private val a: NotesActivity) {
 
     private fun header(title: String, onBack: () -> Unit): LinearLayout {
         val row = ui.row()
-        row.addView(ui.pill(back(), filled = false, onClick = onBack), ui.lp(width = WRAP, end = 12))
-        row.addView(ui.label(title, 28f, bold = true, userText = true), ui.lp(width = 0, weight = 1f))
+        row.addView(
+            ui.iconButton(R.drawable.ic_arrow_back, a.getString(R.string.back), onBack),
+            ui.lp(width = dp(44), height = dp(44), end = 12),
+        )
+        row.addView(ui.label(title, 28f, bold = true), ui.lp(width = 0, weight = 1f))
         return row
     }
 
@@ -410,7 +413,10 @@ class InvoicesScreen(private val a: NotesActivity) {
 
         val col = ui.column().apply { setPadding(dp(16), dp(20), dp(16), dp(150)) }
         val top = ui.row()
-        top.addView(ui.pill(back(), filled = false) { a.onBack?.invoke() }, ui.lp(width = WRAP))
+        top.addView(
+            ui.iconButton(R.drawable.ic_arrow_back, a.getString(R.string.back)) { a.onBack?.invoke() },
+            ui.lp(width = dp(44), height = dp(44)),
+        )
         top.addView(ui.label(a.getString(if (existing == null) R.string.inv_form_new else R.string.inv_form_edit), 24f, bold = true), ui.lp(width = 0, weight = 1f, start = 12))
         col.addView(top, ui.lp(bottom = 16))
         col.addView(ui.label(a.getString(R.string.inv_serial), 13f, p.muted), ui.lp(bottom = 4))

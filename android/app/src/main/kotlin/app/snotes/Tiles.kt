@@ -1,25 +1,27 @@
 package app.snotes
 
+import android.content.res.ColorStateList
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import java.util.Locale
 
-/** A small picture for the usual categories. Any other category gets a folder. */
-fun categoryIcon(category: String): String = when (category.trim().lowercase(Locale.ROOT)) {
-    "drafts" -> "📝"
-    "fast notes", "یادداشت سریع" -> "⚡"
-    "cheques" -> "📃"
-    "invoices" -> "🧾"
-    "bank debts" -> "🏦"
-    "people debts" -> "👥"
-    "cards", "card", "credit cards", "credit card", "کارت", "کارت\u200cها", "کارتها" -> "💳"
-    "receipts", "receipt", "رسید", "رسیدها" -> "🧾"
-    "expenses", "expense", "household", "household expenses", "هزینه", "هزینه\u200cها", "هزینهها" -> "💰"
-    "rent", "landlord", "payments", "landlord payments", "اجاره" -> "🏠"
-    "todo", "to-do", "todos", "tasks", "کار", "کارها", "لیست کارها" -> "✅"
-    else -> "📁"
+/** The vector icon of the usual categories. Any other category gets a folder. */
+fun categoryIcon(category: String): Int = when (category.trim().lowercase(Locale.ROOT)) {
+    "drafts" -> R.drawable.ic_cat_draft
+    "fast notes", "یادداشت سریع" -> R.drawable.ic_cat_bolt
+    "cheques" -> R.drawable.ic_cat_cheque
+    "invoices" -> R.drawable.ic_cat_receipt
+    "bank debts" -> R.drawable.ic_cat_bank
+    "people debts" -> R.drawable.ic_cat_people
+    "cards", "card", "credit cards", "credit card", "کارت", "کارت\u200cها", "کارتها" -> R.drawable.ic_cat_card
+    "receipts", "receipt", "رسید", "رسیدها" -> R.drawable.ic_cat_receipt
+    "expenses", "expense", "household", "household expenses", "هزینه", "هزینه\u200cها", "هزینهها" -> R.drawable.ic_cat_money
+    "rent", "landlord", "payments", "landlord payments", "اجاره" -> R.drawable.ic_cat_home
+    "todo", "to-do", "todos", "tasks", "کار", "کارها", "لیست کارها" -> R.drawable.ic_cat_check
+    else -> R.drawable.ic_cat_folder
 }
 
 /** One tile of the home screen: a category with its icon, name and note count. */
@@ -40,7 +42,10 @@ fun Ui.tile(
     val top = row()
     top.addView(View(tile.context), lp(width = 0, height = 1, weight = 1f))
     if (pinned) {
-        top.addView(label("📌", 16f), lp(width = WRAP, end = 6))
+        val pin = ImageView(tile.context)
+        pin.setImageResource(R.drawable.ic_pin)
+        pin.imageTintList = ColorStateList.valueOf(p.text)
+        top.addView(pin, lp(width = dp(18), height = dp(18), end = 6))
     }
     if (conflicts > 0) {
         top.addView(
@@ -51,10 +56,12 @@ fun Ui.tile(
     tile.addView(top, lp(width = MATCH, height = dp(24)))
 
     tile.addView(View(tile.context), lp(height = 0, weight = 1f))
-    val icon = label(categoryIcon(category), 22f)
-    icon.gravity = Gravity.CENTER
+    val icon = ImageView(tile.context)
+    icon.setImageResource(categoryIcon(category))
+    icon.imageTintList = ColorStateList.valueOf(p.primary)
+    icon.setPadding(dp(8), dp(8), dp(8), dp(8))
     icon.background = shape(tint(accent, 80), 14)
-    tile.addView(icon, lp(width = dp(44), height = dp(44)))
+    tile.addView(icon, lp(width = dp(48), height = dp(48)))
     // The icon and accent always use the stored category; only the shown name may differ.
     val shownName = displayName ?: category.ifEmpty { tile.context.getString(R.string.uncategorized) }
     val name = label(shownName, 17f, bold = true, userText = displayName == null && category.isNotEmpty())

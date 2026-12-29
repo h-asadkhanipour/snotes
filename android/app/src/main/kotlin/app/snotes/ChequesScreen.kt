@@ -25,7 +25,6 @@ class ChequesScreen(private val a: NotesActivity) {
     private fun dp(v: Int): Int = ui.dp(v)
     private fun tag(): String = Lang.current(a)
     private fun view(): CalKind = if (tag() == Lang.FA) CalKind.JALALI else CalKind.GREGORIAN
-    private fun back(): String = if (Lang.isRtl(tag())) "›" else "‹"
     private fun num(v: Int): String = Lang.localizeDigits(v.toString(), tag())
     private fun money(v: BigDecimal): String = a.shownMoney(v)
 
@@ -37,10 +36,13 @@ class ChequesScreen(private val a: NotesActivity) {
     private fun wayText(w: Way): String =
         a.getString(if (w == Way.OWE) R.string.ch_way_pay else R.string.ch_way_get)
 
-    private fun header(title: String, onBack: () -> Unit): LinearLayout {
+    private fun header(title: String, userText: Boolean = false, onBack: () -> Unit): LinearLayout {
         val row = ui.row()
-        row.addView(ui.pill(back(), filled = false) { onBack() }, ui.lp(width = WRAP, end = 12))
-        row.addView(ui.label(title, 28f, bold = true, userText = true), ui.lp(width = 0, weight = 1f))
+        row.addView(
+            ui.iconButton(R.drawable.ic_arrow_back, a.getString(R.string.back)) { onBack() },
+            ui.lp(width = dp(44), height = dp(44), end = 12),
+        )
+        row.addView(ui.label(title, 28f, bold = true, userText = userText), ui.lp(width = 0, weight = 1f))
         return row
     }
 
@@ -177,7 +179,7 @@ class ChequesScreen(private val a: NotesActivity) {
     private fun showDetail(id: String, name: String, c: Cheque) {
         a.onBack = { showList() }
         val col = ui.column().apply { setPadding(dp(16), dp(20), dp(16), dp(32)) }
-        col.addView(header(name) { showList() }, ui.lp(bottom = 16))
+        col.addView(header(name, userText = true) { showList() }, ui.lp(bottom = 16))
 
         val summary = ui.card()
         summary.addView(ui.label(wayText(c.way), 14f, p.muted))

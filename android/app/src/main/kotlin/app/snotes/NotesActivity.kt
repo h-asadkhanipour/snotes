@@ -252,8 +252,6 @@ class NotesActivity : Activity() {
 
     private fun dp(value: Int): Int = ui.dp(value)
 
-    /** The back arrow points the other way in a right-to-left language. */
-    private fun backGlyph(): String = if (Lang.isRtl(Lang.current(this))) "›" else "‹"
 
     /** A whole number for display: Persian digits when the app language is Persian. */
     private fun num(n: Int): String = Lang.localizeDigits(n.toString(), Lang.current(this))
@@ -874,7 +872,10 @@ class NotesActivity : Activity() {
         }
         if (back != null) {
             val top = ui.row()
-            top.addView(ui.pill(backGlyph(), filled = false) { back() }, ui.lp(width = WRAP))
+            top.addView(
+                ui.iconButton(R.drawable.ic_arrow_back, getString(R.string.back)) { back() },
+                ui.lp(width = dp(44), height = dp(44)),
+            )
             col.addView(top, ui.lp(bottom = 16))
         }
         col.addView(centered(ui.label(getString(R.string.choose_language), 24f, bold = true)))
@@ -910,7 +911,10 @@ class NotesActivity : Activity() {
         val col = ui.column().apply { setPadding(dp(16), dp(20), dp(16), dp(32)) }
 
         val header = ui.row()
-        header.addView(ui.pill(backGlyph(), filled = false) { back() }, ui.lp(width = WRAP, end = 12))
+        header.addView(
+            ui.iconButton(R.drawable.ic_arrow_back, getString(R.string.back)) { back() },
+            ui.lp(width = dp(44), height = dp(44), end = 12),
+        )
         header.addView(ui.label(getString(R.string.about), 28f, bold = true), ui.lp(width = 0, weight = 1f))
         col.addView(header, ui.lp(bottom = 16))
 
@@ -983,16 +987,33 @@ class NotesActivity : Activity() {
         back: (() -> Unit)?,
         userTitle: Boolean = false,
     ): LinearLayout {
-        val row = ui.row()
+        // Physical order on every language: [back] [lock] [title ...] [settings].
+        // The settings icon is always top right (D21); only the back arrow flips in RTL.
+        val rtl = Lang.isRtl(Lang.current(this))
+        val row = ui.row().apply { layoutDirection = View.LAYOUT_DIRECTION_LTR }
         if (back != null) {
-            row.addView(ui.pill(backGlyph(), filled = false) { back() }, ui.lp(width = WRAP, end = 12))
+            val backButton = ui.iconButton(R.drawable.ic_arrow_back, getString(R.string.back)) { back() }
+            backButton.layoutDirection = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            row.addView(backButton, ui.lp(width = dp(44), height = dp(44), end = 8))
         }
+        row.addView(
+            ui.iconButton(R.drawable.ic_lock, getString(R.string.lock_button)) { lockNow() },
+            ui.lp(width = dp(44), height = dp(44), end = 12),
+        )
         val titles = ui.column()
-        titles.addView(ui.label(title, 28f, bold = true, userText = userTitle))
-        titles.addView(ui.label(subtitle, 14f, p.muted))
+        titles.addView(
+            ui.label(title, 28f, bold = true, userText = userTitle).apply {
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            },
+        )
+        titles.addView(
+            ui.label(subtitle, 14f, p.muted).apply { textAlignment = View.TEXT_ALIGNMENT_VIEW_START },
+        )
         row.addView(titles, ui.lp(width = 0, weight = 1f))
-        row.addView(ui.pill("⚙", filled = false) { showSettings() }, ui.lp(width = WRAP, end = 8))
-        row.addView(ui.pill(getString(R.string.lock_button), filled = false) { lockNow() }, ui.lp(width = WRAP))
+        row.addView(
+            ui.iconButton(R.drawable.ic_settings, getString(R.string.settings)) { showSettings() },
+            ui.lp(width = dp(44), height = dp(44), start = 8),
+        )
         return row
     }
 
@@ -1462,6 +1483,7 @@ class NotesActivity : Activity() {
         val item = items[index]
         val row = ui.row().apply {
             gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
             setPadding(0, dp(4), 0, dp(4))
         }
         val check = CheckBox(this).apply {
@@ -1611,9 +1633,13 @@ class NotesActivity : Activity() {
                 buttonTintList = ColorStateList.valueOf(p.primary)
             }
             val field = ui.field(text, getString(R.string.todo_item_hint))
-            val row = ui.row().apply { gravity = Gravity.CENTER_VERTICAL }
+            // Checkbox left, remove button right, in every language (D28).
+            val row = ui.row().apply {
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+            }
             val item = TodoRow(check, field, row)
-            val remove = ui.pill("✕", filled = false) {
+            val remove = ui.iconButton(R.drawable.ic_close, getString(R.string.todo_remove_item)) {
                 todoRows.remove(item)
                 todoList.removeView(row)
                 if (todoRows.isEmpty()) addTodoRow("", false)
@@ -1624,7 +1650,7 @@ class NotesActivity : Activity() {
             field.onChanged { todoChanged() }
             row.addView(check, ui.lp(width = WRAP, end = 4))
             row.addView(field, ui.lp(width = 0, weight = 1f, end = 4))
-            row.addView(remove, ui.lp(width = WRAP))
+            row.addView(remove, ui.lp(width = dp(40), height = dp(40)))
             todoRows.add(item)
             todoList.addView(row, ui.lp(bottom = 8))
         }

@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -251,6 +252,18 @@ class Ui(private val context: Context, val p: Palette) {
             setOnClickListener { onClick() }
         }.also { ripple(it, 20) }
 
+    /** A round vector icon button. Icons marked autoMirrored (arrows) flip in right-to-left. */
+    fun iconButton(icon: Int, description: String, onClick: () -> Unit): ImageView =
+        ImageView(context).apply {
+            setImageResource(icon)
+            imageTintList = ColorStateList.valueOf(p.text)
+            contentDescription = description
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            background = shape(p.surface, 22, p.outline)
+            setOnClickListener { onClick() }
+        }.also { ripple(it, 22) }
+
     fun chip(value: String, selected: Boolean, accent: Int, onClick: () -> Unit): TextView =
         TextView(context).apply {
             text = value
@@ -302,11 +315,11 @@ class Ui(private val context: Context, val p: Palette) {
         )
     }
 
-    fun fab(onClick: () -> Unit): TextView = TextView(context).apply {
-        text = "+"
-        textSize = 30f
-        gravity = Gravity.CENTER
-        setTextColor(p.onPrimary)
+    fun fab(onClick: () -> Unit): ImageView = ImageView(context).apply {
+        setImageResource(R.drawable.ic_add)
+        imageTintList = ColorStateList.valueOf(p.onPrimary)
+        scaleType = ImageView.ScaleType.CENTER_INSIDE
+        setPadding(dp(14), dp(14), dp(14), dp(14))
         background = GradientDrawable().apply {
             setShape(GradientDrawable.OVAL)
             setColor(p.primary)
