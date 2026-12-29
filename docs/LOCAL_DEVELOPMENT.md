@@ -14,6 +14,8 @@ This guide is for building and testing the app on a PC. It is not for building o
   - `platforms;android-34`
   - `build-tools;34.0.0`
   - `ndk;26.1.10909125`
+  - `cmdline-tools;latest` (needed for `sdkmanager --licenses`)
+  - `platform-tools` (gives `adb`)
 - Gradle 8.9 installed on the PC. The repo has no Gradle wrapper, so you run `gradle`, not `./gradlew`.
 - Android Studio, for the SDK Manager and the emulator (Device Manager).
 
@@ -51,7 +53,7 @@ gradle --version
 
 ## Set up the Android SDK and emulator
 
-1. In Android Studio, open SDK Manager and install the three SDK packages listed above (`platforms;android-34`, `build-tools;34.0.0`, `ndk;26.1.10909125`) and `Android SDK Platform-Tools`.
+1. In Android Studio, open SDK Manager. On the "SDK Platforms" tab install Android 14 (API 34). On the "SDK Tools" tab tick "Show Package Details" and install `Android SDK Build-Tools 34.0.0`, `NDK (Side by side) 26.1.10909125`, `Android SDK Command-line Tools (latest)`, `Android SDK Platform-Tools` and `Android Emulator`.
 2. Set `ANDROID_HOME` and add `platform-tools` to `PATH`. Android Studio's default folder is `~/Android/Sdk`:
 
 ```
@@ -60,8 +62,27 @@ echo 'export PATH="$ANDROID_HOME/platform-tools:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 ```
 
-3. In Android Studio, open Device Manager, create a virtual device with an `x86_64` system image (API 34 is fine, Android 11 or newer is required) and start it.
-4. In a terminal, check that the emulator is listed. Wait until the state is `device`:
+3. Accept the SDK licenses. Gradle refuses to build until this is done. Answer `y` to each question, or pipe `yes`:
+
+```
+yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+```
+
+4. Check hardware acceleration. The `x86_64` emulator needs KVM, and without it the emulator does not start or is extremely slow. Virtualization (Intel VT-x or AMD-V) must be enabled in the BIOS. Then run:
+
+```
+ls -l /dev/kvm
+id -nG
+```
+
+`/dev/kvm` must exist. If your user cannot read and write it, add yourself to the `kvm` group, then log out and log in again:
+
+```
+sudo usermod -aG kvm $USER
+```
+
+5. In Android Studio, open Device Manager, create a virtual device with an `x86_64` system image (API 34 is fine, Android 11 or newer is required) and start it with the play button. Wait until the Android home screen is shown in the emulator window.
+6. In a terminal, check that the emulator is listed. Wait until the state is `device`:
 
 ```
 adb devices
@@ -106,6 +127,19 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 A successful run ends with `BUILD SUCCESSFUL` for both Gradle commands. The warning `'fun onBackPressed(): Unit' is deprecated` is expected and harmless. From the repo root you can also run `gradle -p android testDebugUnitTest` and `gradle -p android assembleDebug` instead of `cd android`.
 
+## Run the app
+
+1. After `adb install` prints `Success`, look at the emulator window. Swipe up from the bottom of the home screen to open the app list and tap the app icon.
+2. After a code change, repeat only the build steps: `cargo ndk` if Rust code changed, then `gradle assembleDebug` in `android/`, then `adb install -r app/build/outputs/apk/debug/app-debug.apk`. The new APK replaces the old one and keeps its data.
+3. If the app closes right after it opens, read the crash from the log. Clear the log, open the app again, then print the crashes:
+
+```
+adb logcat -c
+adb logcat -b crash -d
+```
+
+For a wider view, run `adb logcat -d | grep -i -E "AndroidRuntime|UnsatisfiedLink|snotes"`. A line with `UnsatisfiedLinkError` means the native library is missing: see "Build the native library".
+
 ## Common errors
 
 - `Directory ... does not contain a Gradle build`: you ran `gradle` in the repo root. Run `cd android` first.
@@ -114,6 +148,13 @@ A successful run ends with `BUILD SUCCESSFUL` for both Gradle commands. The warn
 - `gradle: command not found`: Gradle 8.9 is not installed or `~/.bashrc` was not reloaded. See "Install Gradle 8.9", then open a new terminal.
 - `adb: no devices/emulators found`: no emulator is running, or `adb` is not on `PATH`. Start the emulator in Device Manager and run `adb devices` until it shows `device`. If `gradle assembleDebug` failed, there is no APK to install either.
 - The app crashes on start in the emulator: the `x86_64` native library was not built. Run the `cargo ndk` command again, then `gradle assembleDebug`.
+
+- `SDK location not found` or `ANDROID_HOME is not set`: `ANDROID_HOME` is missing in this terminal. Add the line from "Set up the Android SDK and emulator" to `~/.bashrc`, run `source ~/.bashrc`, then `gradle --stop`.
+- `You have not accepted the license agreements of the following SDK components`: run the `sdkmanager --licenses` command from "Set up the Android SDK and emulator". If `cmdline-tools/latest` does not exist, install "Android SDK Command-line Tools (latest)" in SDK Manager first.
+- The emulator window does not open, or Device Manager says it cannot start the device: check `/dev/kvm` as described in "Set up the Android SDK and emulator", and that virtualization is enabled in the BIOS.
+- `adb devices` shows the emulator as `offline` or `unauthorized`: wait a minute, or run `adb kill-server` then `adb devices` again. If it stays offline, restart the emulator.
+- `INSTALL_FAILED_NO_MATCHING_ABIS`: the emulator is not `x86_64`, or the APK has no `x86_64` library. Create an `x86_64` device and run the `cargo ndk` command again.
+- `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: the emulator has an app signed with another key. Remove it from the emulator only with `adb uninstall`, using the package name printed in the error, then install again. Never do this on a phone that holds a vault.
 
 ## Warnings
 

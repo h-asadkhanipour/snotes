@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Final verification (Phases 1-11 done, waiting for the push)
+Current phase: Final verification (Phases 1-12 done, waiting for the push)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -163,6 +163,15 @@ Finding: on the owner's laptop, with JDK 17 from `~/tools/jdk-17`, `gradle -p an
 - [x] [docs] Same file: what a successful build looks like, the harmless `onBackPressed` warning, and `gradle -p android` from the repo root.
 - [x] Phase 11 verification: `git diff --check` prints nothing; `rg -n "source ~/.bashrc|BUILD SUCCESSFUL" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
 - [x] Phase 11 commit: "Phase 11: local guide first build"
+
+### Phase 12: Local guide, SDK setup and running the app
+Finding: the owner could not run the app by following the guide. The guide stopped at `adb install`: it did not mention the SDK command-line tools and licenses, KVM for the emulator, opening the app, reading `adb logcat`, or the common install errors.
+- [x] [docs] `docs/LOCAL_DEVELOPMENT.md`: requirements list `cmdline-tools;latest` and `platform-tools`; SDK Manager steps name each package; `sdkmanager --licenses` step.
+- [x] [docs] Same file: KVM check (`/dev/kvm`, `kvm` group, BIOS) before creating the emulator, and waiting for the home screen.
+- [x] [docs] Same file: new "Run the app" section (open the app icon, rebuild cycle with `adb install -r`, `adb logcat -b crash -d`).
+- [x] [docs] Same file, "Common errors": SDK location, licenses, emulator not starting, offline device, `INSTALL_FAILED_NO_MATCHING_ABIS`, `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
+- [x] Phase 12 verification: `git diff --check` prints nothing; `rg -n "sdkmanager --licenses|/dev/kvm|logcat" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
+- [x] Phase 12 commit: "Phase 12: local guide SDK setup and running the app"
 
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.
