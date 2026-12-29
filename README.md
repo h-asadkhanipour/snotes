@@ -61,6 +61,8 @@ Coding agents and new contributors: read `docs/DEVELOPER_GUIDE.md` first. The pr
 
 If you do want to build locally, you need a recent stable Rust toolchain.
 
+For a full local build of the Android app on a PC (native library, Gradle, emulator), see [docs/LOCAL_DEVELOPMENT.md](docs/LOCAL_DEVELOPMENT.md).
+
 ```
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
