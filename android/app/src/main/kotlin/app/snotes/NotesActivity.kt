@@ -8,6 +8,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
@@ -24,6 +25,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
@@ -257,6 +259,7 @@ class NotesActivity : Activity() {
         category == DRAFT_CATEGORY -> getString(R.string.drafts)
         isFastCategory(category) -> getString(R.string.fast_category)
         category == "cards" -> getString(R.string.cards_title)
+        category == "todo" -> getString(R.string.todo_title)
         else -> category
     }
 
@@ -450,7 +453,7 @@ class NotesActivity : Activity() {
 
     private fun showBrowse(warnings: String = "") {
         val cat = openCategory
-        if (cat != null && (notes.any { it.category == cat } || homeSettings.categories.any { it.equals(cat, ignoreCase = true) } || isCardCategory(cat))) {
+        if (cat != null && (notes.any { it.category == cat } || homeSettings.categories.any { it.equals(cat, ignoreCase = true) } || isCardCategory(cat) || isTodoCategory(cat))) {
             showCategory(warnings)
         } else {
             openCategory = null
@@ -1159,6 +1162,7 @@ class NotesActivity : Activity() {
             if (groups.keys.none { it.equals(c, ignoreCase = true) }) groups[c] = emptyList()
         }
         if (groups.keys.none { isCardCategory(it) }) groups["cards"] = emptyList()
+        if (groups.keys.none { isTodoCategory(it) }) groups["todo"] = emptyList()
         groups[DEBT_CATEGORY] = notes.filter { isDebtCategory(it.category) }
         groups[PEOPLE_CATEGORY] = notes.filter { isPeopleCategory(it.category) }
         groups[CHEQUE_CATEGORY] = notes.filter { isChequeCategory(it.category) }
@@ -1190,6 +1194,7 @@ class NotesActivity : Activity() {
                             category == DRAFT_CATEGORY -> displayCategory(category)
                             isFastCategory(category) -> displayCategory(category)
                             category == "cards" -> displayCategory(category)
+                            category == "todo" -> displayCategory(category)
                             isDebtCategory(category) -> getString(R.string.bd_title)
                             isPeopleCategory(category) -> getString(R.string.pd_title)
                             isChequeCategory(category) -> getString(R.string.ch_title)
@@ -1502,6 +1507,76 @@ class NotesActivity : Activity() {
         val amt = ui.field(shownAmount, getString(R.string.hint_amount), ltr = true, groupAmount = true)
         val bod = ui.field(split.text, getString(R.string.hint_note), multiline = true)
 
+        // Todo checklist: replaces the title and note fields in todo categories.
+        class TodoRow(val check: CheckBox, val text: EditText, val view: View)
+        val titleLabel = ui.label(getString(R.string.field_title), 13f, p.muted)
+        val noteLabel = ui.label(getString(R.string.field_note), 13f, p.muted)
+        val todoBox = ui.column().apply { visibility = View.GONE }
+        val todoList = ui.column()
+        val todoRows = ArrayList<TodoRow>()
+        var todoOn = false
+        var todoEdited = false
+        var todoChanged: () -> Unit = {}
+        fun addTodoRow(text: String, done: Boolean) {
+            val check = CheckBox(this).apply {
+                isChecked = done
+                buttonTintList = ColorStateList.valueOf(p.primary)
+            }
+            val field = ui.field(text, getString(R.string.todo_item_hint))
+            val row = ui.row().apply { gravity = Gravity.CENTER_VERTICAL }
+            val item = TodoRow(check, field, row)
+            val remove = ui.pill("✕", filled = false) {
+                todoRows.remove(item)
+                todoList.removeView(row)
+                if (todoRows.isEmpty()) addTodoRow("", false)
+                todoChanged()
+            }
+            remove.contentDescription = getString(R.string.todo_remove_item)
+            check.setOnCheckedChangeListener { _, _ -> todoChanged() }
+            field.onChanged { todoChanged() }
+            row.addView(check, ui.lp(width = WRAP, end = 4))
+            row.addView(field, ui.lp(width = 0, weight = 1f, end = 4))
+            row.addView(remove, ui.lp(width = WRAP))
+            todoRows.add(item)
+            todoList.addView(row, ui.lp(bottom = 8))
+        }
+        fun todoItems(): List<TodoItem> =
+            todoRows.map { TodoItem(it.text.text.toString(), it.check.isChecked) }
+        fun fillTodoRows(items: List<TodoItem>) {
+            todoRows.clear()
+            todoList.removeAllViews()
+            for (item in items) addTodoRow(item.text, item.done)
+            if (todoRows.isEmpty()) addTodoRow("", false)
+        }
+        todoBox.addView(todoList, ui.lp())
+        todoBox.addView(
+            ui.outlineButton(getString(R.string.todo_add_item)) {
+                addTodoRow("", false)
+                todoChanged()
+            },
+            ui.lp(bottom = 16),
+        )
+        fun syncTodo() {
+            val on = isTodoCategory(cat.text.toString())
+            if (on == todoOn) return
+            todoOn = on
+            if (on) {
+                fillTodoRows(parseTodo(ttl.text.toString(), bod.text.toString()))
+                todoEdited = false
+            } else if (todoEdited) {
+                bod.setText(todoItems().map { it.text.trim() }.filter { it.isNotEmpty() }.joinToString("\n"))
+                todoEdited = false
+            }
+            val shown = if (on) View.VISIBLE else View.GONE
+            val hidden = if (on) View.GONE else View.VISIBLE
+            todoBox.visibility = shown
+            titleLabel.visibility = hidden
+            ttl.visibility = hidden
+            noteLabel.visibility = hidden
+            bod.visibility = hidden
+        }
+        syncTodo()
+
         // Debit card details: only shown for the cards category. The number is always
         // ASCII digits in four boxes of four.
         val card0 = cardSplit.data
@@ -1660,6 +1735,7 @@ class NotesActivity : Activity() {
             amt.text.toString().trim(),
             bod.text.toString(),
             joinCardData(cardData(), ""),
+            if (todoOn) todoBody(todoItems()) else "",
         ).joinToString("\u0000")
 
         // Text that came from another app counts as unsaved, so it is kept as a draft.
@@ -1669,9 +1745,9 @@ class NotesActivity : Activity() {
             if (id != null || saved) return
             val now = sig()
             if (now == lastDraft) return
-            val t = ttl.text.toString().trim()
+            val t = if (todoOn) "" else ttl.text.toString().trim()
             val a = tomanAmount(amt.text.toString())
-            val b = bod.text.toString()
+            val b = if (todoOn) todoBody(todoItems()) else bod.text.toString()
             val cardNow = cardData()
             try {
                 val current = draftId
@@ -1701,7 +1777,12 @@ class NotesActivity : Activity() {
             handler.postDelayed(tick, DRAFT_DELAY_MS)
         }
 
+        todoChanged = {
+            todoEdited = true
+            schedule()
+        }
         cat.onChanged {
+            syncTodo()
             syncAmount()
             syncHints()
             schedule()
@@ -1745,7 +1826,8 @@ class NotesActivity : Activity() {
                 ttl.text.toString() != title ||
                 normalizeAmount(amt.text.toString()) != normalizeAmount(shownAmount) ||
                 bod.text.toString() != split.text ||
-                cardData() != card0
+                cardData() != card0 ||
+                (todoOn && todoEdited)
 
         fun leave() {
             if (!changed()) {
@@ -1775,11 +1857,17 @@ class NotesActivity : Activity() {
 
         fun save() {
             val c = cat.text.toString().trim()
-            val t = ttl.text.toString().trim()
+            val isTodo = isTodoCategory(c)
+            val todoNow = if (isTodo) todoItems().filter { it.text.isNotBlank() } else emptyList()
+            val t = if (isTodo) TODO_TITLE else ttl.text.toString().trim()
             val a = tomanAmount(amt.text.toString())
-            val b = joinCardData(cardData(), joinAmount(a, bod.text.toString()))
-            if (c.isEmpty() || t.isEmpty()) {
+            val b = if (isTodo) todoBody(todoNow) else joinCardData(cardData(), joinAmount(a, bod.text.toString()))
+            if (c.isEmpty() || (!isTodo && t.isEmpty())) {
                 toast(getString(R.string.category_title_required))
+                return
+            }
+            if (isTodo && todoNow.isEmpty()) {
+                toast(getString(R.string.todo_err_empty))
                 return
             }
             if (c.equals(DRAFT_CATEGORY, ignoreCase = true)) {
@@ -1864,11 +1952,12 @@ class NotesActivity : Activity() {
             col.addView(cat, ui.lp(bottom = 16))
         }
 
-        col.addView(ui.label(getString(R.string.field_title), 13f, p.muted), ui.lp(bottom = 4))
+        col.addView(titleLabel, ui.lp(bottom = 4))
         col.addView(ttl, ui.lp(bottom = 16))
+        col.addView(todoBox, ui.lp())
         col.addView(cardBox, ui.lp())
         col.addView(amtBox, ui.lp())
-        col.addView(ui.label(getString(R.string.field_note), 13f, p.muted), ui.lp(bottom = 4))
+        col.addView(noteLabel, ui.lp(bottom = 4))
         col.addView(bod, ui.lp())
 
         if (id != null) {

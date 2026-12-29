@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Phase 5 (not started)
+Current phase: Phase 6 (not started)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -92,14 +92,14 @@ Commit rule: after the last item of a phase is done and that phase's verificatio
 - [x] Phase 4 commit: "Phase 4: todo data"
 
 ### Phase 5: Todo editor
-- [ ] [ui] `NotesActivity.kt`, `showEditor`: add a `todoBox` with one row per item (checkbox tinted `p.primary`, text field, ✕ with `todo_remove_item`) and an "Add item" button; start with one empty row when there are none.
-- [ ] [ui] Same function: when `isTodoCategory(cat.text)`, show `todoBox` and hide the title label, title field, note label and note field. Toggle on every category change.
-- [ ] [ui] Same function, mode switching: entering todo mode fills the rows with `parseTodo(title, body)`; leaving it writes the item texts to the note field only if the rows were edited. This matters because typing `کارت` passes through `کار`.
-- [ ] [ui] Same function, `save()`: for todo, require at least one item (`todo_err_empty`), skip the title check, save `TODO_TITLE` and `todoBody(items)`.
-- [ ] [ui] Same function, `sig()`, `changed()`, `flushDraft()`: include the items; a todo draft is named `UNTITLED` with `todoBody` after the draft header. `openDraft` needs no format change; check that it reopens the rows.
-- [ ] [ui] `NotesActivity.kt`, `displayCategory`: a category equal to `todo` shows `todo_title`. `fillHome`: if no key in `groups` passes `isTodoCategory`, add `groups["todo"] = emptyList()` and pass `displayCategory` as `displayName` for `todo`. `showBrowse`: also open the category when `isTodoCategory(cat)`. Both tiles can be pinned (D4, D11).
-- [ ] Phase 5 verification: `git diff --check` prints nothing.
-- [ ] Phase 5 commit: "Phase 5: todo editor"
+- [x] [ui] `NotesActivity.kt`, `showEditor`: add a `todoBox` with one row per item (checkbox tinted `p.primary`, text field, ✕ with `todo_remove_item`) and an "Add item" button; start with one empty row when there are none.
+- [x] [ui] Same function: when `isTodoCategory(cat.text)`, show `todoBox` and hide the title label, title field, note label and note field. Toggle on every category change.
+- [x] [ui] Same function, mode switching: entering todo mode fills the rows with `parseTodo(title, body)`; leaving it writes the item texts to the note field only if the rows were edited. This matters because typing `کارت` passes through `کار`.
+- [x] [ui] Same function, `save()`: for todo, require at least one item (`todo_err_empty`), skip the title check, save `TODO_TITLE` and `todoBody(items)`.
+- [x] [ui] Same function, `sig()`, `changed()`, `flushDraft()`: include the items; a todo draft is named `UNTITLED` with `todoBody` after the draft header. `openDraft` needs no format change; check that it reopens the rows.
+- [x] [ui] `NotesActivity.kt`, `displayCategory`: a category equal to `todo` shows `todo_title`. `fillHome`: if no key in `groups` passes `isTodoCategory`, add `groups["todo"] = emptyList()` and pass `displayCategory` as `displayName` for `todo`. `showBrowse`: also open the category when `isTodoCategory(cat)`. Both tiles can be pinned (D4, D11).
+- [x] Phase 5 verification: `git diff --check` prints nothing.
+- [x] Phase 5 commit: "Phase 5: todo editor"
 
 ### Phase 6: Checkboxes on lists, export and docs
 - [ ] [ui] `NotesActivity.kt`, `noteCard`: for a todo note that is not in conflict, read it with `NativeVault.show`, and show its items with checkboxes instead of the title. Tapping an item row toggles it; tapping elsewhere on the card opens the editor. A conflicted one shows `todo_title` and the conflict badge.
@@ -145,6 +145,7 @@ Files: `CardScan.kt` (`parseCardText`, pure text parsing), `CardOcr.kt` (`recogn
 - [ ] Each tick adds a record to the vault file, and there is no compaction yet.
 - [ ] An older app version shows a saved todo note with the title `Todo list` and `[ ]` lines.
 - [ ] A very long list makes a tall card on the category screen.
+- [x] Phase 4 commit missed `TodoListTest.kt` and `TodoList.kt` may have held a copy of it (a missing `=== END ===` in my reply). Fixed in Phase 5: both files are written again and the Phase 5 verification greps for stray `=== FILE` lines.
 - [ ] Phase 7: the owner has not said which kinds of cards fail, so the passes are chosen for the usual causes (low contrast, colored plates, small digits); if one kind stays unread after Phase 7, add an item for it.
 - [ ] Phase 7: the offline Latin recognizer may not read Persian digits at all; `latinDigits` only converts what it returns. Check on a real card with Persian digits in the final verification.
 - [ ] Phase 7: up to four recognizer passes plus a 3000 px bitmap make a scan slower and use more memory; the crop and the early stop (D18) limit this, and `OutOfMemoryError` falls back to the 2000 px path.
