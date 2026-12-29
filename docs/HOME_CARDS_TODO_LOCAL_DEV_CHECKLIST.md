@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Final verification (Phases 1-7 done, waiting for the push)
+Current phase: Final verification (Phases 1-8 done, waiting for the push)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -45,6 +45,7 @@ In:
 - [x] D16: scan files - chosen: a, the owner pastes `CardOcr.kt`, `CardScan.kt` and their tests; the Phase 7 items get exact names after that. Done: all three were pasted and the items below use their real names.
 - [x] D17: ties in the owner name and the card number - default (change if you disagree): if two owner candidates score the same, the owner stays empty (the user types it); if two numbers pass Luhn, the one higher on the card wins.
 - [x] D18: when to stop extra passes - default (change if you disagree): stop as soon as one pass gives a Luhn-valid number, a valid expiry and an owner; otherwise run all passes.
+- [x] D19: how the guide covers Gradle and the emulator - chosen by the owner: Gradle 8.9 from the official zip in `~/tools/gradle-8.9` with a PATH line in `~/.bashrc`; the emulator and SDK come from Android Studio (SDK Manager and Device Manager), which the owner already has.
 
 ## Open decisions
 None
@@ -132,6 +133,14 @@ Files: `CardScan.kt` (`parseCardText`, pure text parsing), `CardOcr.kt` (`recogn
 - [x] Phase 7 verification: `git diff --check` prints nothing; `rg -n "CAMERA" android/app/src/main/AndroidManifest.xml` prints nothing.
 - [x] Phase 7 commit: "Phase 7: card scan accuracy"
 
+### Phase 8: Local guide fixes
+Finding: following the Phase 1 guide on a Fedora laptop failed with `gradle: command not found` (the guide never said how to get Gradle 8.9) and `adb: no devices/emulators found` (the guide never said how to create and start an emulator, and the failed Gradle build left no APK).
+- [x] [docs] `docs/LOCAL_DEVELOPMENT.md`: how to install Gradle 8.9 (D19): `curl -LO https://services.gradle.org/distributions/gradle-8.9-bin.zip` into `~/tools`, `unzip`, PATH line in `~/.bashrc`, check with `gradle --version`; JDK 17 must be the active `java`.
+- [x] [docs] Same file: Android Studio steps: SDK Manager for the packages from Phase 1, `ANDROID_HOME` (Android Studio default `~/Android/Sdk`) and `platform-tools` on PATH; Device Manager to create an x86_64 emulator with Android 11 or newer (API 34 image) and start it; `adb devices` must list it before `adb install`.
+- [x] [docs] Same file: state the order: native library with `cargo ndk` first, then `gradle testDebugUnitTest`, `gradle assembleDebug`, then `adb devices` and `adb install`; add a short "Common errors" list for `gradle: command not found` and `no devices/emulators found`.
+- [x] Phase 8 verification: `git diff --check` prints nothing; `rg -n "gradle-8.9-bin|adb devices" docs/LOCAL_DEVELOPMENT.md` shows both.
+- [x] Phase 8 commit: "Phase 8: local guide fixes"
+
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.
 - [ ] On a phone or emulator, in English and Persian: the round + is in the same place on home, category, debts, people, cheques and invoices.
@@ -139,6 +148,7 @@ Files: `CardScan.kt` (`parseCardText`, pure text parsing), `CardOcr.kt` (`recogn
 - [ ] With no card notes, the Cards tile opens an empty list and + shows the card fields.
 - [ ] An old todo note shows its title as the first item; ticking survives lock and unlock; a todo draft reopens; export shows the boxes.
 - [ ] A card that failed to scan before is now read; the manifest still has no CAMERA permission.
+- [ ] On the laptop, the updated `docs/LOCAL_DEVELOPMENT.md` works from a new terminal: Gradle runs, the emulator is listed by `adb devices`, the APK installs.
 
 ## Risks and open questions
 - [ ] Kotlin errors show only after a push, because phase commits are not compiled on the phone.
