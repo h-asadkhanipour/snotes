@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Final verification (Phases 1-9 done, waiting for the push)
+Current phase: Final verification (Phases 1-10 done, waiting for the push)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -46,6 +46,7 @@ In:
 - [x] D17: ties in the owner name and the card number - default (change if you disagree): if two owner candidates score the same, the owner stays empty (the user types it); if two numbers pass Luhn, the one higher on the card wins.
 - [x] D18: when to stop extra passes - default (change if you disagree): stop as soon as one pass gives a Luhn-valid number, a valid expiry and an owner; otherwise run all passes.
 - [x] D19: how the guide covers Gradle and the emulator - chosen by the owner: Gradle 8.9 from the official zip in `~/tools/gradle-8.9` with a PATH line in `~/.bashrc`; the emulator and SDK come from Android Studio (SDK Manager and Device Manager), which the owner already has.
+- [x] D20: where JDK 17 comes from - chosen: b, the Temurin 17 tarball from adoptium.net unpacked into `~/tools/jdk-17`, with `JAVA_HOME="$HOME/tools/jdk-17"` in `~/.bashrc`; Fedora 45 dnf only has JDK 25 and 27, so the Phase 9 `java-17-openjdk-devel` step does not work there.
 
 ## Open decisions
 None
@@ -148,6 +149,13 @@ Finding: on the owner's laptop `gradle` was first run in the repo root (`does no
 - [x] [docs] Same file, "Common errors": entries for `does not contain a Gradle build` and the bare version message.
 - [x] Phase 9 verification: `git diff --check` prints nothing; `rg -n "JAVA_HOME|cd android" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
 - [x] Phase 9 commit: "Phase 9: local guide folder and JDK"
+
+### Phase 10: Local guide, JDK 17 without dnf
+Finding: on the owner's Fedora 45 laptop `sudo dnf install java-17-openjdk-devel` fails (`No match for argument`; only JDK 25 and 27 exist), and the `JAVA_HOME` line from the Phase 9 guide then pointed to a folder that does not exist, so Gradle refused to start.
+- [x] [docs] `docs/LOCAL_DEVELOPMENT.md`, "Install Gradle 8.9": replace the dnf step with the Temurin 17 tarball into `~/tools/jdk-17` and `JAVA_HOME="$HOME/tools/jdk-17"` (D20).
+- [x] [docs] Same file, "Common errors": entry for `JAVA_HOME is set to an invalid directory`.
+- [x] Phase 10 verification: `git diff --check` prints nothing; `rg -n "jdk-17|api.adoptium" docs/LOCAL_DEVELOPMENT.md` shows the new lines; `gradle --version` prints Gradle 8.9 and a JVM of version 17.
+- [x] Phase 10 commit: "Phase 10: local guide JDK 17 tarball"
 
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.
