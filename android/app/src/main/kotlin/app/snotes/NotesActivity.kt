@@ -9,6 +9,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Paint
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
@@ -114,8 +115,12 @@ class NotesActivity : Activity() {
     // Saves the draft of the editor that is on screen (new notes only).
     internal var editorFlush: (() -> Unit)? = null
 
+    // Parsed items of todo notes; null means conflict or unreadable. Cleared whenever the note list is replaced.
+    private val todoCache = HashMap<String, List<TodoItem>?>()
+
     internal var notes: List<NoteRow> = emptyList()
         set(value) {
+            todoCache.clear()
             val row = value.firstOrNull { isSettingsCategory(it.category) }
             settingsRow = row
             homeSettings = row?.let { r ->
@@ -508,7 +513,19 @@ class NotesActivity : Activity() {
                 } else {
                     null
                 }
-                items.add(ExportItem(v.category, v.title, currency().fromTomanText(split.amount), split.text, label))
+                if (isTodoCategory(v.category)) {
+                    items.add(
+                        ExportItem(
+                            v.category,
+                            getString(R.string.todo_title),
+                            "",
+                            todoExportText(parseTodo(v.title, v.body)),
+                            label,
+                        ),
+                    )
+                } else {
+                    items.add(ExportItem(v.category, v.title, currency().fromTomanText(split.amount), split.text, label))
+                }
             }
         }
         return items
@@ -1140,7 +1157,7 @@ class NotesActivity : Activity() {
         val q = query.trim().lowercase()
         if (q.isNotEmpty()) {
             val hits = notes.filter {
-                it.title.lowercase().contains(q) || it.category.lowercase().contains(q)
+                it.title.lowercase().contains(q) || it.category.lowercase().contains(q) || todoMatches(it, q)
             }
             if (hits.isEmpty()) {
                 host.addView(
@@ -1345,7 +1362,7 @@ class NotesActivity : Activity() {
     private fun fillCategory(inCat: List<NoteRow>) {
         host.removeAllViews()
         val q = query.trim().lowercase()
-        val visible = inCat.filter { q.isEmpty() || it.title.lowercase().contains(q) }
+        val visible = inCat.filter { q.isEmpty() || it.title.lowercase().contains(q) || todoMatches(it, q) }
         val money = openCategory?.let { isMoneyCategory(it) } == true
         if (money) host.addView(totalCard(visible, q.isNotEmpty()), ui.lp(bottom = 12))
         if (visible.isEmpty()) {
@@ -1398,6 +1415,69 @@ class NotesActivity : Activity() {
         return card
     }
 
+    /** The items of a todo note, or null when the note is not a readable todo note (other category, conflict). */
+    private fun todoItemsOf(n: NoteRow): List<TodoItem>? {
+        if (n.conflict || !isTodoCategory(n.category)) return null
+        if (todoCache.containsKey(n.id)) return todoCache[n.id]
+        val items = try {
+            val versions = NativeVault.show(n.id)
+            if (versions.size == 1 && !versions[0].deleted) parseTodo(versions[0].title, versions[0].body) else null
+        } catch (e: Exception) {
+            null
+        }
+        todoCache[n.id] = items
+        return items
+    }
+
+    private fun todoMatches(n: NoteRow, q: String): Boolean =
+        todoItemsOf(n)?.any { it.text.lowercase().contains(q) } == true
+
+    /** Redraws the list that is on screen after a note changed in place. */
+    private fun redrawList() {
+        val cat = openCategory
+        if (cat != null) fillCategory(notes.filter { it.category == cat }) else fillHome()
+    }
+
+    /** Flips one item of a todo note. The checkbox changes only after the save worked. */
+    private fun tickTodo(n: NoteRow, items: List<TodoItem>, index: Int) {
+        val next = items.mapIndexed { i, item -> if (i == index) item.copy(done = !item.done) else item }
+        val token = screenId
+        inBackground(
+            work = {
+                NativeVault.edit(n.id, n.category, TODO_TITLE, todoBody(next))
+                Unit
+            },
+            done = {
+                try {
+                    notes = NativeVault.list()
+                } catch (e: Exception) {
+                    todoCache.remove(n.id)
+                }
+                if (token == screenId) redrawList()
+            },
+        )
+    }
+
+    private fun todoRow(n: NoteRow, items: List<TodoItem>, index: Int): View {
+        val item = items[index]
+        val row = ui.row().apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4), 0, dp(4))
+        }
+        val check = CheckBox(this).apply {
+            isChecked = item.done
+            isClickable = false
+            isFocusable = false
+            buttonTintList = ColorStateList.valueOf(p.primary)
+        }
+        val text = ui.label(item.text, 16f, if (item.done) p.muted else p.text, userText = true)
+        if (item.done) text.paintFlags = text.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        row.addView(check, ui.lp(width = WRAP, end = 8))
+        row.addView(text, ui.lp(width = 0, weight = 1f))
+        row.setOnClickListener { tickTodo(n, items, index) }
+        return row
+    }
+
     private fun noteCard(n: NoteRow, withCategory: Boolean, amount: BigDecimal?): View {
         val card = ui.card()
         if (withCategory || n.conflict) {
@@ -1416,8 +1496,16 @@ class NotesActivity : Activity() {
             }
             card.addView(top, ui.lp(bottom = 8))
         }
+        val todo = todoItemsOf(n)
         val line = ui.row()
-        line.addView(ui.label(n.title, 17f, bold = true, userText = true), ui.lp(width = 0, weight = 1f))
+        if (todo != null && todo.isNotEmpty()) {
+            val list = ui.column()
+            for (index in todo.indices) list.addView(todoRow(n, todo, index), ui.lp())
+            line.addView(list, ui.lp(width = 0, weight = 1f))
+        } else {
+            val shown = if (isTodoCategory(n.category)) getString(R.string.todo_title) else n.title
+            line.addView(ui.label(shown, 17f, bold = true, userText = true), ui.lp(width = 0, weight = 1f))
+        }
         if (amount != null) {
             line.addView(
                 ui.label(shownMoney(amount), 17f, p.primary, bold = true),
@@ -1966,9 +2054,9 @@ class NotesActivity : Activity() {
                     // Exports what is on the screen now, including edits not saved yet.
                     val item = ExportItem(
                         cat.text.toString().trim(),
-                        ttl.text.toString().trim(),
-                        amt.text.toString().trim(),
-                        bod.text.toString(),
+                        if (todoOn) getString(R.string.todo_title) else ttl.text.toString().trim(),
+                        if (todoOn) "" else amt.text.toString().trim(),
+                        if (todoOn) todoExportText(todoItems()) else bod.text.toString(),
                         null,
                     )
                     val lines = buildNoteLines(this, item)

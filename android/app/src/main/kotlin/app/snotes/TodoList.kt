@@ -50,3 +50,9 @@ fun todoBody(items: List<TodoItem>): String = items.mapNotNull { item ->
     val text = item.text.replace(NEWLINES_RE, " ").trim()
     if (text.isEmpty()) null else (if (item.done) "[x] " else "[ ] ") + text
 }.joinToString("\n")
+
+/** Writes items for an export file: `☐ text` or `☑ text` per line; blank items are dropped. */
+fun todoExportText(items: List<TodoItem>): String = items.mapNotNull { item ->
+    val text = item.text.replace(NEWLINES_RE, " ").trim()
+    if (text.isEmpty()) null else (if (item.done) "☑ " else "☐ ") + text
+}.joinToString("\n")

@@ -23,6 +23,7 @@ Kotlin files in `app/src/main/kotlin/app/snotes/`:
 - `CardScan.kt`, `CardOcr.kt`: reading card text from a photo (parser, camera, ML Kit, photo deletion).
 - `Cheque.kt`, `ChequesScreen.kt`, `DatePickerRow.kt`: the Cheques section.
 - `Reminders.kt`: which bank months and cheques are due within 3 days.
+- `TodoList.kt`: todo category names, `TodoItem`, reading and writing the checklist lines of a todo note.
 
 The Rust bridge is in `../notes-android`.
 
@@ -97,7 +98,7 @@ When you pay in an online payment app or gateway and tap its Share button, "Secu
 
 ## Using the app
 
-- Home screen: one tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. Tap a tile to see its notes. The search box on the home screen searches all notes. The Bank Debts, People debts, Cheques and Cards tiles are in the same grid and are always shown. Long press a tile to pin or unpin it; pinned tiles come first.
+- Home screen: one tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. Tap a tile to see its notes. The search box on the home screen searches all notes. The Bank Debts, People debts, Cheques, Cards and Todo tiles are in the same grid and are always shown. Long press a tile to pin or unpin it; pinned tiles come first.
 - The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian «یادداشت سریع»; the name follows the app language when the button is pressed, and old notes keep their own tile), and you can choose its category before saving. Inside a category it starts with that category filled in. Saved notes keep their category when edited.
 - First start: enter a passphrase twice and tap "Create vault". Folder and device name are under "Vault folder & device".
 - The default folder is private to the app, so nothing else can read it, and Syncthing cannot see it either.
@@ -175,11 +176,23 @@ What this means:
 ## Limits of this version
 
 - No clipboard clearing or separate CVV2 prompt yet (planned in Stage 8 of the plan).
-- No import in the app, and the app searches titles and categories only, not note text.
+- No import in the app, and the app searches titles and categories only, not note text (todo items are the exception).
 - No attachments or photos.
 - The passphrase passes through a Java string, which cannot be wiped from memory. The Rust copy is wiped. This is a known weakness of a Kotlin front end.
 - Releases are built for arm64 and 32-bit ARM phones only. The development APK (`android-apk.yml`) also contains x86_64, so it runs on a PC emulator. Android 11 or newer is required (minSdk 30).
 - Reminders appear only while the app is open and unlocked. There are no system notifications.
+
+## Todo lists
+
+The categories listed in `isTodoCategory` (`todo`, `to-do`, `todos`, `tasks`, `کار`, `کارها`, `لیست کارها`) are checklists. A todo note has no title field: the editor shows one row per item (checkbox, text, remove button) and an "Add item" button. The vault format does not change. The note is stored with the fixed title `Todo list` (`TODO_TITLE`) and one body line per item, `[ ] text` or `[x] text`. An older app version shows such a note with that title and those lines.
+
+- An old todo note with a title is read by `parseTodo`: the title becomes the first unchecked item and every non-blank body line another. The note is rewritten only when an item is ticked or the note is saved.
+- The Todo tile is always shown, like the Cards tile, and can be pinned. An empty tile opens an empty category.
+- On the category screen a note that is not in conflict shows its items with checkboxes. Tapping an item row saves the change with `NativeVault.edit` in the background and redraws the list; the checkbox changes only after a successful save. Each tick adds a record to the device's vault file, and there is no compaction yet.
+- Home and category search match the text of the items.
+- Exports write `☐ text` and `☑ text` lines under the title `Todo list` (translated on screen).
+- A todo draft is kept as the `Untitled draft` title with the item lines after the draft header.
+- Files: TodoList.kt, TodoListTest.kt.
 
 ## Cheques
 

@@ -25,11 +25,11 @@ Secure Notes keeps your notes, cards, receipts and to-dos in an encrypted vault 
 ## Home screen
 
 - One tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. A category you have used keeps its tile even when it has no notes.
-- The Bank Debts, People debts, Cheques and Cards tiles are in the same grid and are always shown.
+- The Bank Debts, People debts, Cheques, Cards and Todo tiles are in the same grid and are always shown.
 - After unlock, a "Due soon" list at the top shows bank payments and cheques due from 3 days before to 3 days after their due date (see Cheques and reminders).
 - Long press a tile to pin it or unpin it. Pinned tiles come first, in the order you pinned them.
 - The gear button opens Settings and the About page, which shows the author's GitHub profile.
-- Tap a tile to see its notes. The search box searches titles and categories of all notes.
+- Tap a tile to see its notes. The search box searches titles and categories of all notes, and the items of todo lists.
 - The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian: «یادداشت سریع»). An older "Fast notes" tile is shown with the Persian name too and is reused. You can change the category before you save. Inside a category the + button starts with that category filled in.
 
 ## Notes and categories
@@ -38,6 +38,17 @@ Secure Notes keeps your notes, cards, receipts and to-dos in an encrypted vault 
 - Names are case-sensitive, but "New category" reuses an existing category whose name differs only in case.
 - "Drafts" and "app settings" are reserved.
 - Deleting the last note of a category keeps its tile on the home screen. Pins and the list of such categories are kept in one hidden encrypted note.
+
+## Todo lists
+
+- The categories "todo", "to-do", "todos", "tasks" and their Persian names (کار, کارها, لیست کارها) hold checklists. The Todo tile is always shown, like the Cards tile, and you can pin it.
+- A todo note has no title. It is one list of items, each with its own checkbox. In the editor, write an item in each row, tap "Add item" for another row, and tap ✕ to remove a row. You need at least one item to save.
+- On the category screen each note shows its items with checkboxes. Tap an item row to tick or untick it; the box changes after the change is saved. Tap anywhere else on the card to open the editor.
+- An old todo note that has a title keeps working: the title becomes the first item and each line of the text another item. The note is rewritten only when you tick an item or save it.
+- Search finds the text of todo items, on the home screen and inside the category.
+- "Export this note" and "Export this category" write unticked items as ☐ and ticked items as ☑.
+- A note in conflict shows the conflict mark instead of its items. Open it to choose the version to keep.
+- Each tick adds a small record to the vault file of your device.
 
 ## Money categories and totals
 
@@ -109,7 +120,7 @@ If a note was edited on two devices it is marked `[CONFLICT]`. Open it and choos
 ## Limits
 
 - No attachments or photos yet.
-- Search covers titles and categories, not note text.
+- Search covers titles and categories, not note text. The exception is the items of todo lists.
 - No clipboard clearing yet: a copied card number stays on the clipboard until you copy something else.
 - Reminders appear only while the app is open and unlocked.
 - Android 11 or newer, arm64 and 32-bit ARM phones only.
