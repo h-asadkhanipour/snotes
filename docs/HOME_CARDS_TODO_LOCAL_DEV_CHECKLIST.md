@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Phase 2 (not started)
+Current phase: Phase 3 (not started, blocked by D4)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -55,12 +55,12 @@ Commit rule: after the last item of a phase is done and that phase's verificatio
 - [x] Phase 1 commit: "Phase 1: local development guide"
 
 ### Phase 2: Add button and home tiles
-- [ ] [ui] `android/app/src/main/kotlin/app/snotes/InvoicesScreen.kt`, `renderList`: remove the `top` row and its "+" pill; add `header(...)` directly to `col`; end with `a.show(a.screen(col) { withShopName { showForm(null, rows) } })` instead of `a.scrolled(col)`, so the round + matches the other lists.
-- [ ] [ui] `android/app/src/main/kotlin/app/snotes/Tiles.kt`, `Ui.tile`: padding 10dp; a 24dp top row holding only the pin and conflict badge at the end; then a weight spacer, the 44dp icon centered horizontally, the name, the count, and a second weight spacer.
-- [ ] [ui] Same function: name and count use full width with centered text; name has `maxLines = 1` and ellipsize at the end.
-- [ ] [ui] `android/app/src/main/kotlin/app/snotes/NotesActivity.kt`, `fillHome`: tile height from `dp(132)` to `dp(148)`.
-- [ ] Phase 2 verification: `git diff --check` prints nothing; `rg -n 'pill\("\+"' android/app/src/main` prints nothing.
-- [ ] Phase 2 commit: "Phase 2: add button and centered tiles"
+- [x] [ui] `android/app/src/main/kotlin/app/snotes/InvoicesScreen.kt`, `renderList`: remove the `top` row and its "+" pill; add `header(...)` directly to `col`; end with `a.show(a.screen(col) { withShopName { showForm(null, rows) } })` instead of `a.scrolled(col)`, so the round + matches the other lists.
+- [x] [ui] `android/app/src/main/kotlin/app/snotes/Tiles.kt`, `Ui.tile`: padding 10dp; a 24dp top row holding only the pin and conflict badge at the end; then a weight spacer, the 44dp icon centered horizontally, the name, the count, and a second weight spacer.
+- [x] [ui] Same function: name and count use full width with centered text; name has `maxLines = 1` and ellipsize at the end.
+- [x] [ui] `android/app/src/main/kotlin/app/snotes/NotesActivity.kt`, `fillHome`: tile height from `dp(132)` to `dp(148)`.
+- [x] Phase 2 verification: `git diff --check` prints nothing; `rg -n 'pill\("\+"' android/app/src/main` prints nothing.
+- [x] Phase 2 commit: "Phase 2: add button and centered tiles"
 
 ### Phase 3: Cards tile (blocked by D4)
 - [ ] [strings] Add `cards_title` to `android/app/src/main/res/values/strings.xml` ("Cards") and `values-fa/strings.xml` («کارت‌ها»).

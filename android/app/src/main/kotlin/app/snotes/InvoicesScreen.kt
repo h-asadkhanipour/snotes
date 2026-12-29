@@ -99,10 +99,7 @@ class InvoicesScreen(private val a: NotesActivity) {
     private fun renderList(rows: List<InvoiceRow>) {
         a.onBack = { a.goHome() }
         val col = ui.column().apply { setPadding(dp(16), dp(20), dp(16), dp(110)) }
-        val top = ui.row()
-        top.addView(header(a.getString(R.string.inv_title)) { a.goHome() }, ui.lp(width = 0, weight = 1f))
-        top.addView(ui.pill("+", filled = true) { withShopName { showForm(null, rows) } }, ui.lp(width = WRAP, start = 8))
-        col.addView(top, ui.lp(bottom = 12))
+        col.addView(header(a.getString(R.string.inv_title)) { a.goHome() }, ui.lp(bottom = 12))
 
         val shop = ui.card()
         val shopName = a.homeSettings.sellerName
@@ -176,7 +173,7 @@ class InvoicesScreen(private val a: NotesActivity) {
                 col.addView(card, ui.lp(bottom = 10))
             }
         }
-        a.show(a.scrolled(col))
+        a.show(a.screen(col) { withShopName { showForm(null, rows) } })
     }
 
     fun openById(id: String) {

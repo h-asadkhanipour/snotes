@@ -1175,7 +1175,7 @@ class NotesActivity : Activity() {
                 val e = entries.getOrNull(i + j)
                 val start = if (j == 1) 6 else 0
                 val end = if (j == 0) 6 else 0
-                val params = ui.lp(width = 0, height = dp(132), start = start, end = end, weight = 1f)
+                val params = ui.lp(width = 0, height = dp(148), start = start, end = end, weight = 1f)
                 if (e == null) {
                     line.addView(View(this), params)
                 } else {
