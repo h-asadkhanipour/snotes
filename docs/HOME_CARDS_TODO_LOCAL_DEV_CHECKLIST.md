@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Final verification (Phases 1-13 done, waiting for the push)
+Current phase: Final verification (Phases 1-14 done, waiting for the push)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -180,6 +180,13 @@ Finding: on the owner's laptop both Gradle commands end with `BUILD SUCCESSFUL`,
 - [x] Phase 13 verification: `git diff --check` prints nothing; `rg -n "emulator -avd|list-avds|hardware profile" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
 - [x] Phase 13 commit: "Phase 13: local guide emulator from terminal"
 
+### Phase 14: Local guide, first install on the emulator
+Finding: the emulator `snotes_api34` was started from a terminal and `adb devices` listed it. The first `adb install -r` failed with `INSTALL_FAILED_VERSION_DOWNGRADE` (installed version code 8100, local build version code 1) because the emulator already held a released app. After `adb uninstall app.snotes` the install succeeded, `dumpsys` shows `versionName=0.0.0-dev` and `versionCode=1`, and `adb logcat -b crash -d` shows no crash.
+- [x] [docs] `docs/LOCAL_DEVELOPMENT.md`, "Common errors": entry for `INSTALL_FAILED_VERSION_DOWNGRADE` (emulator only, `adb uninstall app.snotes`).
+- [x] [docs] Same file, "Warnings": a local build always reports `0.0.0-dev`.
+- [x] Phase 14 verification: `git diff --check` prints nothing; `rg -n "VERSION_DOWNGRADE|0.0.0-dev" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
+- [x] Phase 14 commit: "Phase 14: local guide first emulator install"
+
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.
 - [ ] On a phone or emulator, in English and Persian: the round + is in the same place on home, category, debts, people, cheques and invoices.
@@ -188,7 +195,8 @@ Finding: on the owner's laptop both Gradle commands end with `BUILD SUCCESSFUL`,
 - [ ] An old todo note shows its title as the first item; ticking survives lock and unlock; a todo draft reopens; export shows the boxes.
 - [ ] A card that failed to scan before is now read; the manifest still has no CAMERA permission.
 - [x] On the laptop, JDK 17 is active and Gradle builds in `android/` (`testDebugUnitTest` and `assembleDebug` succeed, Phase 11).
-- [ ] On the laptop, the emulator is listed by `adb devices` and `adb install` installs the APK; then the checks above are done on the emulator.
+- [x] On the laptop, the emulator `snotes_api34` is listed by `adb devices` and `adb install` installs the APK without a crash at install (Phase 14).
+- [ ] On the laptop, the checks above are done on the emulator (open the app, home tiles, todo, cards).
 
 ## Risks and open questions
 - [x] Kotlin errors show only after a push, because phase commits are not compiled on the phone. Compiled locally in Phase 11: build and unit tests succeed; CI is still to be seen after the push.

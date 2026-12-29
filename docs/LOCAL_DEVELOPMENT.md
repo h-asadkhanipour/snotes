@@ -165,10 +165,13 @@ For a wider view, run `adb logcat -d | grep -i -E "AndroidRuntime|UnsatisfiedLin
 - `INSTALL_FAILED_NO_MATCHING_ABIS`: the emulator is not `x86_64`, or the APK has no `x86_64` library. Create an `x86_64` device and run the `cargo ndk` command again.
 - `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: the emulator has an app signed with another key. Remove it from the emulator only with `adb uninstall`, using the package name printed in the error, then install again. Never do this on a phone that holds a vault.
 
+- `INSTALL_FAILED_VERSION_DOWNGRADE`: a local build is a development build with version name `0.0.0-dev` and version code 1 (the version normally comes from the Git tag, see `RELEASING.md`), so it is older than any released app already installed on the emulator. On the emulator only, run `adb uninstall app.snotes`, then `adb install` again. Never do this on a phone that holds a vault.
+
 ## Warnings
 
 - Use an emulator with the `x86_64` image and Android 11 or newer.
 - Android Studio has no Xiaomi or other vendor phone images; the emulator runs plain Android. To test a screen size, create a custom hardware profile in Device Manager (New Hardware Profile) with that phone's resolution and density. Vendor behavior (MIUI or HyperOS battery rules, own dialogs) can only be tested on a real phone, with fake data.
 - Use fake data only. Never put a real vault or real notes into a development build.
 - A local APK is signed with a debug key. It cannot update an app installed from a GitHub build, and a GitHub build cannot update it.
+- A local build always reports version `0.0.0-dev` (version code 1), whatever the Git tag is. The version shown in the app on the emulator is therefore not the release number.
 - Never uninstall the app on a phone that holds a vault. Uninstalling deletes the vault file.
