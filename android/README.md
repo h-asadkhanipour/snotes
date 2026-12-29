@@ -21,6 +21,7 @@ Kotlin files in `app/src/main/kotlin/app/snotes/`:
 - `Lang.kt`: the app language (saved choice, first-run decision, locale wrapper, Persian digits, Unicode isolates).
 - `CardFields.kt`, `CardBoxes.kt`, `BankBins.kt`: card lines, the four number boxes, Luhn and Sheba checks, the bank guess.
 - `CardScan.kt`, `CardOcr.kt`: reading card text from a photo (parser, camera, ML Kit, photo deletion).
+- `ScanImage.kt`: pixel code for the scan passes (grayscale, contrast, invert, adaptive black and white, text box), on plain `IntArray`s.
 - `Cheque.kt`, `ChequesScreen.kt`, `DatePickerRow.kt`: the Cheques section.
 - `Reminders.kt`: which bank months and cheques are due within 3 days.
 - `TodoList.kt`: todo category names, `TodoItem`, reading and writing the checklist lines of a todo note.
@@ -135,9 +136,9 @@ A card note keeps these lines at the top of the body, in this order, followed by
 - When the number reaches 6 digits and the bank field is empty, the bank is suggested from a table of first digits (`BankBins.kt`). The table was written from memory: compare it with a public BIN list when a wrong bank shows up. Typed text is never overwritten.
 - "Copy card number" puts the 16 digits on the clipboard (marked sensitive on Android 13 and newer). "Share card" sends the owner name and the number in 4 groups as text. CVV2, Sheba and account number are never shared. Nothing clears the clipboard.
 - The category export leaves the CVV2 line out, because the export file is not encrypted.
-- "Scan card with camera" (new card notes only): the system camera app takes the photo into one private cache file, the text is read on the phone by the bundled ML Kit recognizer, and the photo is deleted at once, even when reading fails. No image is ever stored in the vault. Only empty fields are filled, and you check every field. It reads Latin digits only; owner name and CVV2 are best guesses; account number and bank are never on the card. The camera hides the app, so the app locks as usual: the read text waits in memory for at most two minutes and fills the form after the next unlock.
+- "Scan card with camera" (new card notes only): the system camera app takes the photo into one private cache file, the text is read on the phone by the bundled ML Kit recognizer, and the photo is deleted at once, even when reading fails. No image is ever stored in the vault. Only empty fields are filled, and you check every field. The photo is read up to five times, on a bitmap of up to 3000 px (as taken, cropped to the text, contrast stretched, inverted, adaptive black and white). It stops early when one pass gives a Luhn-valid number, a valid expiry and an owner; otherwise `pickBest` keeps per field the valid values that agree most. Persian and Arabic-Indic digits are converted by `latinDigits`, if the bundled Latin recognizer returns them at all. Owner name and CVV2 are best guesses; account number and bank are never on the card. The camera hides the app, so the app locks as usual: the read text waits in memory for at most two minutes and fills the form after the next unlock.
 - The app declares no CAMERA permission (the system camera app does the photo) and no INTERNET permission. ML Kit is the only library and it is closed source. CI fails if the APK asks for INTERNET or CAMERA.
-- Files: CardFields.kt, CardScan.kt, CardOcr.kt, BankBins.kt, with their tests.
+- Files: CardFields.kt, CardScan.kt, CardOcr.kt, ScanImage.kt, BankBins.kt, with their tests.
 
 ## Export as PDF or text
 

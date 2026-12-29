@@ -18,9 +18,10 @@ import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.widget.Toast
-import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.File
 
@@ -28,6 +29,8 @@ private const val SCAN_DIR = "scan"
 private const val SCAN_NAME = "card.jpg"
 private const val SCAN_AUTHORITY = "app.snotes.scan"
 private const val MAX_SIDE = 2000
+private const val MAX_SIDE_FULL = 3000
+private const val CROP_LIMIT = 0.7
 
 private fun scanFile(context: Context): File = File(File(context.cacheDir, SCAN_DIR), SCAN_NAME)
 
@@ -92,13 +95,25 @@ fun startScan(activity: Activity, requestCode: Int): Boolean {
     }
 }
 
-private fun decodeScaled(file: File): Bitmap? {
+private fun scaleTo(bmp: Bitmap, maxSide: Int): Bitmap {
+    val side = maxOf(bmp.width, bmp.height)
+    if (side <= maxSide) return bmp
+    val ratio = maxSide.toDouble() / side
+    return Bitmap.createScaledBitmap(
+        bmp,
+        maxOf(1, (bmp.width * ratio).toInt()),
+        maxOf(1, (bmp.height * ratio).toInt()),
+        true,
+    )
+}
+
+private fun decodeScaled(file: File, maxSide: Int): Bitmap? {
     if (!file.exists() || file.length() == 0L) return null
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(file.path, bounds)
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
     var sample = 1
-    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
     val opts = BitmapFactory.Options().apply { inSampleSize = sample }
     val bmp = BitmapFactory.decodeFile(file.path, opts) ?: return null
     val degrees = try {
@@ -111,10 +126,72 @@ private fun decodeScaled(file: File): Bitmap? {
     } catch (e: Exception) {
         0f
     }
-    if (degrees == 0f) return bmp
-    val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, Matrix().apply { postRotate(degrees) }, true)
-    if (rotated !== bmp) bmp.recycle()
-    return rotated
+    val upright = if (degrees == 0f) {
+        bmp
+    } else {
+        val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, Matrix().apply { postRotate(degrees) }, true)
+        if (rotated !== bmp) bmp.recycle()
+        rotated
+    }
+    val scaled = scaleTo(upright, maxSide)
+    if (scaled !== upright) upright.recycle()
+    return scaled
+}
+
+private fun pixelsOf(bmp: Bitmap): IntArray {
+    val pixels = IntArray(bmp.width * bmp.height)
+    bmp.getPixels(pixels, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+    return pixels
+}
+
+private fun grayBitmap(gray: IntArray, width: Int, height: Int): Bitmap {
+    val colors = IntArray(gray.size) { (0xFF shl 24) or (gray[it].coerceIn(0, 255) * 0x010101) }
+    return Bitmap.createBitmap(colors, width, height, Bitmap.Config.ARGB_8888)
+}
+
+/** A new bitmap: 0 = contrast stretched, 1 = inverted, 2 = adaptive black and white. */
+private fun variant(kind: Int, src: Bitmap): Bitmap {
+    val w = src.width
+    val h = src.height
+    val stretched = stretchContrast(grayscale(pixelsOf(src)))
+    val out = when (kind) {
+        0 -> stretched
+        1 -> invert(stretched)
+        else -> adaptiveThreshold(stretched, w, h, maxOf(8, minOf(w, h) / 40), 8)
+    }
+    return grayBitmap(out, w, h)
+}
+
+/** Crops [full] to [box] given in the coordinates of [small]; null when too small or on any failure. */
+private fun cropTo(full: Bitmap, box: IntArray, small: Bitmap): Bitmap? = try {
+    val sx = full.width.toDouble() / small.width
+    val sy = full.height.toDouble() / small.height
+    val left = (box[0] * sx).toInt().coerceIn(0, full.width - 1)
+    val top = (box[1] * sy).toInt().coerceIn(0, full.height - 1)
+    val right = (box[2] * sx).toInt().coerceIn(left + 1, full.width)
+    val bottom = (box[3] * sy).toInt().coerceIn(top + 1, full.height)
+    if (right - left < 64 || bottom - top < 64) null else Bitmap.createBitmap(full, left, top, right - left, bottom - top)
+} catch (e: Throwable) {
+    null
+}
+
+private class Pass(val text: String, val lines: List<OcrLine>)
+
+/** One recognizer pass on the worker thread; null when it failed. */
+private fun readPass(recognizer: TextRecognizer, bmp: Bitmap): Pass? = try {
+    val read = Tasks.await(recognizer.process(InputImage.fromBitmap(bmp, 0)))
+    val lines = ArrayList<OcrLine>()
+    var total = 0
+    for (block in read.textBlocks) {
+        for (line in block.lines) {
+            total++
+            val box = line.boundingBox ?: continue
+            lines.add(OcrLine(line.text, box.left, box.top, box.right, box.bottom))
+        }
+    }
+    Pass(if (lines.isEmpty() || lines.size < total) read.text else orderLines(lines), lines)
+} catch (e: Throwable) {
+    null
 }
 
 private fun usable(r: ScanResult?): ScanResult? {
@@ -133,42 +210,72 @@ fun recognizeCard(context: Context, onDone: (ScanResult?) -> Unit) {
     val main = Handler(Looper.getMainLooper())
     val file = scanFile(app)
     Thread {
-        val bmp = try {
-            decodeScaled(file)
+        var full: Bitmap? = null
+        var decoded: Bitmap? = null
+        try {
+            full = try {
+                decodeScaled(file, MAX_SIDE_FULL)
+            } catch (e: OutOfMemoryError) {
+                null
+            }
+            val f = full
+            decoded = if (f != null) scaleTo(f, MAX_SIDE) else decodeScaled(file, MAX_SIDE)
         } catch (e: Throwable) {
-            null
+            decoded = null
         } finally {
             file.delete()
         }
-        if (bmp == null) {
+        val base = decoded
+        if (base == null) {
+            full?.recycle()
             main.post { onDone(null) }
             return@Thread
         }
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-        var done = false
-        fun finish(result: ScanResult?) {
-            if (done) return
-            done = true
+        val results = ArrayList<ScanResult>()
+        var cropped: Bitmap? = null
+        try {
+            val first = readPass(recognizer, base)
+            if (first != null) results.add(parseCardText(first.text))
+            // Crop the full-size photo to the text found in pass 1, when that is much smaller than the photo.
+            val f = full
+            if (first != null && f != null && !scanComplete(pickBest(results))) {
+                val box = unionBox(first.lines, base.width, base.height, 0.05)
+                if (box != null) {
+                    val covered = (box[2] - box[0]).toDouble() * (box[3] - box[1]) /
+                        (base.width.toDouble() * base.height)
+                    if (covered < CROP_LIMIT) cropped = cropTo(f, box, base)
+                }
+            }
+            if (f != null && f !== base) f.recycle()
+            val src = cropped ?: base
+            val kinds = if (cropped != null) listOf(-1, 0, 1, 2) else listOf(0, 1, 2)
+            for (kind in kinds) {
+                if (scanComplete(pickBest(results))) break
+                var pass: Bitmap? = null
+                try {
+                    pass = if (kind < 0) src else variant(kind, src)
+                    val read = readPass(recognizer, pass)
+                    if (read != null) results.add(parseCardText(read.text))
+                } catch (e: Throwable) {
+                    // This pass failed; the others still run.
+                } finally {
+                    if (pass != null && pass !== src) pass.recycle()
+                }
+            }
+        } catch (e: Throwable) {
+            // Keep whatever the finished passes found.
+        } finally {
             try {
                 recognizer.close()
             } catch (e: Throwable) {
             }
-            bmp.recycle()
-            main.post { onDone(result) }
+            cropped?.recycle()
+            full?.recycle()
+            base.recycle()
         }
-        try {
-            val task: Task<com.google.mlkit.vision.text.Text> = recognizer.process(InputImage.fromBitmap(bmp, 0))
-            task.addOnSuccessListener { text ->
-                val parsed = try {
-                    parseCardText(text.text)
-                } catch (e: Throwable) {
-                    null
-                }
-                finish(usable(parsed))
-            }.addOnFailureListener { finish(null) }
-        } catch (e: Throwable) {
-            finish(null)
-        }
+        val best = if (results.isEmpty()) null else pickBest(results)
+        main.post { onDone(usable(best)) }
     }.start()
 }
 
