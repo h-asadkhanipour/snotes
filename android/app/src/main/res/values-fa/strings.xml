@@ -262,6 +262,7 @@
     <string name="about_author_github">پروفایل گیت‌هاب</string>
     <string name="field_card_number">شماره کارت</string>
     <string name="fast_category">یادداشت سریع</string>
+    <string name="cards_title">کارت&#8204;ها</string>
     <string name="field_owner">نام صاحب کارت</string>
     <string name="field_expiry">تاریخ انقضا (ماه/سال)</string>
     <string name="field_cvv2">CVV2</string>

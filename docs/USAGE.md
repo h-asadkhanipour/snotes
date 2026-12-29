@@ -25,7 +25,7 @@ Secure Notes keeps your notes, cards, receipts and to-dos in an encrypted vault 
 ## Home screen
 
 - One tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. A category you have used keeps its tile even when it has no notes.
-- The Bank Debts, People debts and Cheques tiles are in the same grid and are always shown.
+- The Bank Debts, People debts, Cheques and Cards tiles are in the same grid and are always shown.
 - After unlock, a "Due soon" list at the top shows bank payments and cheques due from 3 days before to 3 days after their due date (see Cheques and reminders).
 - Long press a tile to pin it or unpin it. Pinned tiles come first, in the order you pinned them.
 - The gear button opens Settings and the About page, which shows the author's GitHub profile.

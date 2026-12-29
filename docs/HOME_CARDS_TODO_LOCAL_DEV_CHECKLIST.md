@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Phase 3 (not started, blocked by D4)
+Current phase: Phase 4 (not started)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -13,7 +13,7 @@ Saved in `docs/` because it has no area subfolders.
 In:
 - A local development guide.
 - The same add button placement on every list screen.
-- A Cards tile on the home screen (see D4).
+- Always-shown Cards and Todo tiles on the home screen (D4), movable with the existing pin (D11).
 - Centered home tile content.
 - Todo notes as checklists without a title field.
 
@@ -33,10 +33,12 @@ In:
 - [x] D8: what is centered on a tile - default (change if you disagree): icon, name and count together; pin and conflict marks stay at the top.
 - [x] D9: which add button placement - default (change if you disagree): the round + at the bottom end, as on the other list screens; only Invoices differs.
 - [x] D10: phase checks without a compiler - default (change if you disagree): run the local text checks before the commit; CI runs when the owner says to push.
+- [x] D4: what should the home screen show for cards - chosen: b, always Cards and Todo tiles; "i want user can move main type of tiles".
+- [x] D5: should home search find text inside todo items - chosen: a, yes.
+- [x] D11: how the user moves the main tiles - default (change if you disagree): the existing long press pin and unpin; both the Cards and Todo tiles can be pinned like any tile and pinned tiles come first in pin order; no drag and drop.
 
 ## Open decisions
-- [ ] D4: what should the home screen show for cards - a) always a Cards tile b) always Cards and Todo tiles c) saved card notes exist but no tile shows them (give category name and language) - recommended: a, it fixes the missing tile and adds nothing else.
-- [ ] D5: should home search find text inside todo items - a) yes b) no - recommended: a, because old titles become items and would otherwise stop being found.
+None
 
 ## Round rule
 
@@ -62,14 +64,14 @@ Commit rule: after the last item of a phase is done and that phase's verificatio
 - [x] Phase 2 verification: `git diff --check` prints nothing; `rg -n 'pill\("\+"' android/app/src/main` prints nothing.
 - [x] Phase 2 commit: "Phase 2: add button and centered tiles"
 
-### Phase 3: Cards tile (blocked by D4)
-- [ ] [strings] Add `cards_title` to `android/app/src/main/res/values/strings.xml` ("Cards") and `values-fa/strings.xml` («کارت‌ها»).
-- [ ] [ui] `NotesActivity.kt`, `displayCategory`: a category equal to `cards` shows `cards_title`; in `fillHome` pass it as the tile's `displayName`. Stored names do not change.
-- [ ] [ui] `NotesActivity.kt`, `fillHome`: if no key in `groups` passes `isCardCategory` (in `CardNumber.kt`), add `groups["cards"] = emptyList()`.
-- [ ] [ui] `NotesActivity.kt`, `showBrowse`: also open the category when `isCardCategory(cat)`; without this the empty tile returns to home.
-- [ ] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`: the Cards tile is always shown.
-- [ ] Phase 3 verification: `git diff --check` prints nothing; `diff <(grep -oE '<(string|plurals|string-array) name="[^"]+"' android/app/src/main/res/values/strings.xml | sort) <(grep -oE '<(string|plurals|string-array) name="[^"]+"' android/app/src/main/res/values-fa/strings.xml | sort)` prints nothing.
-- [ ] Phase 3 commit: "Phase 3: cards tile"
+### Phase 3: Cards tile
+- [x] [strings] Add `cards_title` to `android/app/src/main/res/values/strings.xml` ("Cards") and `values-fa/strings.xml` («کارت‌ها»).
+- [x] [ui] `NotesActivity.kt`, `displayCategory`: a category equal to `cards` shows `cards_title`; in `fillHome` pass it as the tile's `displayName`. Stored names do not change.
+- [x] [ui] `NotesActivity.kt`, `fillHome`: if no key in `groups` passes `isCardCategory` (in `CardNumber.kt`), add `groups["cards"] = emptyList()`.
+- [x] [ui] `NotesActivity.kt`, `showBrowse`: also open the category when `isCardCategory(cat)`; without this the empty tile returns to home.
+- [x] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`: the Cards tile is always shown.
+- [x] Phase 3 verification: `git diff --check` prints nothing; `diff <(grep -oE '<(string|plurals|string-array) name="[^"]+"' android/app/src/main/res/values/strings.xml | sort) <(grep -oE '<(string|plurals|string-array) name="[^"]+"' android/app/src/main/res/values-fa/strings.xml | sort)` prints nothing.
+- [x] Phase 3 commit: "Phase 3: cards tile"
 
 ### Phase 4: Todo data and strings
 - [ ] [logic] New `android/app/src/main/kotlin/app/snotes/TodoList.kt`: `TODO_TITLE = "Todo list"`; `isTodoCategory(name)` for the D7 names (trim, lowercase); `TodoItem(text, done)`.
@@ -86,6 +88,7 @@ Commit rule: after the last item of a phase is done and that phase's verificatio
 - [ ] [ui] Same function, mode switching: entering todo mode fills the rows with `parseTodo(title, body)`; leaving it writes the item texts to the note field only if the rows were edited. This matters because typing `کارت` passes through `کار`.
 - [ ] [ui] Same function, `save()`: for todo, require at least one item (`todo_err_empty`), skip the title check, save `TODO_TITLE` and `todoBody(items)`.
 - [ ] [ui] Same function, `sig()`, `changed()`, `flushDraft()`: include the items; a todo draft is named `UNTITLED` with `todoBody` after the draft header. `openDraft` needs no format change; check that it reopens the rows.
+- [ ] [ui] `NotesActivity.kt`, `displayCategory`: a category equal to `todo` shows `todo_title`. `fillHome`: if no key in `groups` passes `isTodoCategory`, add `groups["todo"] = emptyList()` and pass `displayCategory` as `displayName` for `todo`. `showBrowse`: also open the category when `isTodoCategory(cat)`. Both tiles can be pinned (D4, D11).
 - [ ] Phase 5 verification: `git diff --check` prints nothing.
 - [ ] Phase 5 commit: "Phase 5: todo editor"
 
@@ -93,9 +96,9 @@ Commit rule: after the last item of a phase is done and that phase's verificatio
 - [ ] [ui] `NotesActivity.kt`, `noteCard`: for a todo note that is not in conflict, read it with `NativeVault.show`, and show its items with checkboxes instead of the title. Tapping an item row toggles it; tapping elsewhere on the card opens the editor. A conflicted one shows `todo_title` and the conflict badge.
 - [ ] [ui] Same file, ticking: save with `NativeVault.edit(id, category, TODO_TITLE, todoBody(next))` inside `inBackground`, then redraw the list; the checkbox itself is not clickable, so it changes only after a successful save.
 - [ ] [ui] Same file, `fillCategory`: in a todo category, search matches item text.
-- [ ] [ui] Same file, `fillHome` search: also match item text of todo notes (blocked by D5).
+- [ ] [ui] Same file, `fillHome` search: also match item text of todo notes (D5: yes).
 - [ ] [export] Same file, `loadCategoryItems` and the "Export this note" button: a todo note exports with title `todo_title` and `☐ text` or `☑ text` lines.
-- [ ] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md` (add `TodoList.kt`): describe todo checklists.
+- [ ] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md` (add `TodoList.kt`): describe todo checklists and the always-shown Todo tile.
 - [ ] Phase 6 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
 - [ ] Phase 6 commit: "Phase 6: todo checklists on lists"
 

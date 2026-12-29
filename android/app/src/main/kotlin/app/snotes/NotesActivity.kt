@@ -256,6 +256,7 @@ class NotesActivity : Activity() {
         category.isEmpty() -> getString(R.string.uncategorized)
         category == DRAFT_CATEGORY -> getString(R.string.drafts)
         isFastCategory(category) -> getString(R.string.fast_category)
+        category == "cards" -> getString(R.string.cards_title)
         else -> category
     }
 
@@ -449,7 +450,7 @@ class NotesActivity : Activity() {
 
     private fun showBrowse(warnings: String = "") {
         val cat = openCategory
-        if (cat != null && (notes.any { it.category == cat } || homeSettings.categories.any { it.equals(cat, ignoreCase = true) })) {
+        if (cat != null && (notes.any { it.category == cat } || homeSettings.categories.any { it.equals(cat, ignoreCase = true) } || isCardCategory(cat))) {
             showCategory(warnings)
         } else {
             openCategory = null
@@ -1157,6 +1158,7 @@ class NotesActivity : Activity() {
         for (c in homeSettings.categories) {
             if (groups.keys.none { it.equals(c, ignoreCase = true) }) groups[c] = emptyList()
         }
+        if (groups.keys.none { isCardCategory(it) }) groups["cards"] = emptyList()
         groups[DEBT_CATEGORY] = notes.filter { isDebtCategory(it.category) }
         groups[PEOPLE_CATEGORY] = notes.filter { isPeopleCategory(it.category) }
         groups[CHEQUE_CATEGORY] = notes.filter { isChequeCategory(it.category) }
@@ -1187,6 +1189,7 @@ class NotesActivity : Activity() {
                         displayName = when {
                             category == DRAFT_CATEGORY -> displayCategory(category)
                             isFastCategory(category) -> displayCategory(category)
+                            category == "cards" -> displayCategory(category)
                             isDebtCategory(category) -> getString(R.string.bd_title)
                             isPeopleCategory(category) -> getString(R.string.pd_title)
                             isChequeCategory(category) -> getString(R.string.ch_title)

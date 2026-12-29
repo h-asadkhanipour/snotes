@@ -262,6 +262,7 @@
     <string name="about_author_github">GitHub profile</string>
     <string name="field_card_number">Card number</string>
     <string name="fast_category">Fast notes</string>
+    <string name="cards_title">Cards</string>
     <string name="field_owner">Card owner name</string>
     <string name="field_expiry">Expiry (MM/YY)</string>
     <string name="field_cvv2">CVV2</string>
