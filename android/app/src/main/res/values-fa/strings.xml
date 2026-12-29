@@ -240,6 +240,7 @@
     <string name="pd_first_amount">مبلغ اولیه (اختیاری)</string>
     <string name="pin_tile">سنجاق به بالا</string>
     <string name="unpin_tile">برداشتن سنجاق</string>
+    <string name="pinned_tile_description">کاشی سنجاق‌شده</string>
     <string name="reserved_settings">دسته «%1$s» برای خود برنامه است. نام دیگری انتخاب کنید.</string>
     <string name="pd_note">توضیح (اختیاری)</string>
     <string name="pd_err_name">برای شخص یک نام بنویسید</string>
@@ -261,7 +262,8 @@
     <string name="about_author_title">سازنده</string>
     <string name="about_author_github">پروفایل گیت‌هاب</string>
     <string name="field_card_number">شماره کارت</string>
-    <string name="fast_category">یادداشت سریع</string>
+    <string name="fast_category">یادداشت‌های سریع</string>
+    <string name="rent_title">اجاره</string>
     <string name="cards_title">کارت&#8204;ها</string>
     <string name="todo_title">لیست کارها</string>
     <string name="todo_item_hint">کار</string>

@@ -59,4 +59,12 @@ class HomeSettingsTest {
         assertTrue(s.categories.isEmpty())
         assertFalse(s.isPinned("todo"))
     }
+
+    @Test
+    fun fastCategoryNamesIncludeNewAndOldPersianNames() {
+        assertTrue(isFastCategory("Fast notes"))
+        assertTrue(isFastCategory("یادداشت سریع"))
+        assertTrue(isFastCategory("یادداشت‌های سریع"))
+        assertFalse(isFastCategory("کارها"))
+    }
 }

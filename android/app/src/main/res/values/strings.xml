@@ -240,6 +240,7 @@
     <string name="pd_first_amount">First amount (optional)</string>
     <string name="pin_tile">Pin to top</string>
     <string name="unpin_tile">Unpin</string>
+    <string name="pinned_tile_description">Pinned tile</string>
     <string name="reserved_settings">The category \"%1$s\" is used by the app. Choose another name.</string>
     <string name="pd_note">Note (optional)</string>
     <string name="pd_err_name">Give the person a name</string>
@@ -262,6 +263,7 @@
     <string name="about_author_github">GitHub profile</string>
     <string name="field_card_number">Card number</string>
     <string name="fast_category">Fast notes</string>
+    <string name="rent_title">Rent</string>
     <string name="cards_title">Cards</string>
     <string name="todo_title">Todo list</string>
     <string name="todo_item_hint">Task</string>

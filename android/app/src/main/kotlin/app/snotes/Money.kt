@@ -31,6 +31,14 @@ private val MONEY_CATEGORIES = setOf(
     "اجاره",
 ) + RECEIPT_CATEGORIES
 
+private val RENT_CATEGORIES = setOf(
+    "rent",
+    "landlord",
+    "payments",
+    "landlord payments",
+    "اجاره",
+)
+
 private const val AMOUNT_PREFIX = "amount:"
 private const val SEPARATORS = ",\u066C \u00A0\u200C"
 private val NUMBER = Regex("^-?[0-9]+(\\.[0-9]+)?$")
@@ -38,6 +46,8 @@ private val NUMBER = Regex("^-?[0-9]+(\\.[0-9]+)?$")
 fun isMoneyCategory(category: String): Boolean = category.trim().lowercase() in MONEY_CATEGORIES
 
 fun isReceiptCategory(category: String): Boolean = category.trim().lowercase() in RECEIPT_CATEGORIES
+
+fun isRentCategory(category: String): Boolean = category.trim().lowercase() in RENT_CATEGORIES
 
 /** A note body split into its amount text (may be empty) and the rest. */
 class AmountSplit(val amount: String, val text: String)

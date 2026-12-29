@@ -218,14 +218,14 @@ Finding: on the emulator (Persian) the settings icon sits next to the title, the
 - [x] Phase 16 commit: "Phase 16: todo done screen"
 
 ### Phase 17: Rent and Fast notes tiles
-- [ ] [ui] Always-shown Rent tile (D26), as for Cards and Todo.
-- [ ] [ui] Always-shown Fast notes tile (D27): `fillHome` adds it when no category passes `isFastCategory`; `showBrowse` opens it when empty; `categoryIcon` knows the new Persian name; `isFastCategory` accepts «یادداشت‌های سریع» and the old «یادداشت سریع».
-- [ ] [strings] `values-fa/strings.xml` `fast_category` becomes «یادداشت‌های سریع»; check docs and tests for the old name (D27).
-- [ ] [strings] `rent_title` in both `strings.xml` files.
-- [ ] [ui] Spoken description for the tile pin icon (`ic_pin` has none): new string in both `strings.xml` files, set as `contentDescription` in `Tiles.kt`.
-- [ ] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`.
-- [ ] Phase 17 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
-- [ ] Phase 17 commit: "Phase 17: rent and fast notes tiles"
+- [x] [ui] Always-shown Rent tile (D26), as for Cards and Todo.
+- [x] [ui] Always-shown Fast notes tile (D27): `fillHome` adds it when no category passes `isFastCategory`; `showBrowse` opens it when empty; `categoryIcon` knows the new Persian name; `isFastCategory` accepts «یادداشت‌های سریع» and the old «یادداشت سریع».
+- [x] [strings] `values-fa/strings.xml` `fast_category` becomes «یادداشت‌های سریع»; check docs and tests for the old name (D27).
+- [x] [strings] `rent_title` in both `strings.xml` files.
+- [x] [ui] Spoken description for the tile pin icon (`ic_pin` has none): new string in both `strings.xml` files, set as `contentDescription` in `Tiles.kt`.
+- [x] [docs] `docs/USAGE.md`, `docs/USAGE.fa.md`, `android/README.md`.
+- [x] Phase 17 verification: `git diff --check` prints nothing; the string key `diff` from Phase 3 prints nothing.
+- [x] Phase 17 commit: "Phase 17: rent and fast notes tiles"
 
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.

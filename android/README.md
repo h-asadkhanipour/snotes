@@ -99,8 +99,8 @@ When you pay in an online payment app or gateway and tap its Share button, "Secu
 
 ## Using the app
 
-- Home screen: one tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. Tap a tile to see its notes. The search box on the home screen searches all notes. The Bank Debts, People debts, Cheques, Cards and Todo tiles are in the same grid and are always shown. Long press a tile to pin or unpin it; pinned tiles come first.
-- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian «یادداشت سریع»; the name follows the app language when the button is pressed, and old notes keep their own tile), and you can choose its category before saving. Inside a category it starts with that category filled in. Saved notes keep their category when edited.
+- Home screen: one tile per category (cards, expenses, receipts, rent, todo, fast notes, or any name you choose), with the number of notes. Tap a tile to see its notes. The search box on the home screen searches all notes. The Bank Debts, People debts, Cheques, Cards, Todo, Rent and Fast notes tiles are in the same grid and are always shown. Long press a tile to pin or unpin it; pinned tiles come first.
+- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian «یادداشت‌های سریع»). Old notes stored under «یادداشت سریع» belong to the same tile. You can choose the category before saving. Inside a category it starts with that category filled in. Saved notes keep their category when edited.
 - First start: enter a passphrase twice and tap "Create vault". Folder and device name are under "Vault folder & device".
 - The default folder is private to the app, so nothing else can read it, and Syncthing cannot see it either.
 - To sync with Syncthing, use a folder that Syncthing shares, for example `/storage/emulated/0/SecureNotes`. Android then asks for "All files access" for this app; allow it and tap the button again.

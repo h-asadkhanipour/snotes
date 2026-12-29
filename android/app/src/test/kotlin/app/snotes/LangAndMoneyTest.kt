@@ -129,6 +129,9 @@ class LangAndMoneyTest {
         assertTrue(isMoneyCategory("\u0627\u062C\u0627\u0631\u0647"))
         assertTrue(isMoneyCategory("\u0631\u0633\u06CC\u062F\u0647\u0627"))
         assertTrue(isReceiptCategory("\u0631\u0633\u06CC\u062F\u0647\u0627"))
+        assertTrue(isRentCategory("rent"))
+        assertTrue(isRentCategory("\u0627\u062C\u0627\u0631\u0647"))
+        assertFalse(isRentCategory("cards"))
         assertFalse(isMoneyCategory("cards"))
     }
 

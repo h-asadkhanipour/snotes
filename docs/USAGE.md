@@ -25,12 +25,13 @@ Secure Notes keeps your notes, cards, receipts and to-dos in an encrypted vault 
 ## Home screen
 
 - One tile per category (cards, expenses, receipts, rent, todo, or any name you choose), with the number of notes. A category you have used keeps its tile even when it has no notes.
-- The Bank Debts, People debts, Cheques, Cards and Todo tiles are in the same grid and are always shown.
+- The Bank Debts, People debts, Cheques, Cards, Todo, Rent and Fast notes tiles are in the same grid and are always shown.
 - After unlock, a "Due soon" list at the top shows bank payments and cheques due from 3 days before to 3 days after their due date (see Cheques and reminders).
 - Long press a tile to pin it or unpin it. Pinned tiles come first, in the order you pinned them.
 - The gear button opens Settings and the About page, which shows the author's GitHub profile.
 - Tap a tile to see its notes. The search box searches titles and categories of all notes, and the items of todo lists.
-- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian: «یادداشت سریع»). An older "Fast notes" tile is shown with the Persian name too and is reused. You can change the category before you save. Inside a category the + button starts with that category filled in.
+- The round + button on the home screen starts a fast note in the category "Fast notes" (in Persian: «یادداشت‌های سریع»). Older notes stored under «یادداشت سریع» belong to the same tile and are shown with the new Persian name. You can change the category before you save. Inside a category the + button starts with that category filled in.
+- The Rent tile is always shown. Stored Rent category names do not change; the tile is shown as "Rent" or «اجاره» in the app language and can be pinned.
 
 ## Notes and categories
 

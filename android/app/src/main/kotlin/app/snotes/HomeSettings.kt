@@ -8,7 +8,7 @@ const val FAST_CATEGORY = "Fast notes"
 
 /** True for the fast-note category in either language. */
 fun isFastCategory(category: String): Boolean =
-    category.trim().lowercase() in setOf(FAST_CATEGORY.lowercase(), "یادداشت سریع")
+    category.trim().lowercase() in setOf(FAST_CATEGORY.lowercase(), "یادداشت سریع", "یادداشت‌های سریع")
 
 fun isSettingsCategory(category: String): Boolean = category.trim().lowercase() == SETTINGS_CATEGORY
 

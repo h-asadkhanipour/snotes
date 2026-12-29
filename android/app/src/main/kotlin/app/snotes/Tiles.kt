@@ -11,7 +11,7 @@ import java.util.Locale
 /** The vector icon of the usual categories. Any other category gets a folder. */
 fun categoryIcon(category: String): Int = when (category.trim().lowercase(Locale.ROOT)) {
     "drafts" -> R.drawable.ic_cat_draft
-    "fast notes", "یادداشت سریع" -> R.drawable.ic_cat_bolt
+    "fast notes", "یادداشت سریع", "یادداشت‌های سریع" -> R.drawable.ic_cat_bolt
     "cheques" -> R.drawable.ic_cat_cheque
     "invoices" -> R.drawable.ic_cat_receipt
     "bank debts" -> R.drawable.ic_cat_bank
@@ -44,6 +44,7 @@ fun Ui.tile(
     if (pinned) {
         val pin = ImageView(tile.context)
         pin.setImageResource(R.drawable.ic_pin)
+        pin.contentDescription = tile.context.getString(R.string.pinned_tile_description)
         pin.imageTintList = ColorStateList.valueOf(p.text)
         top.addView(pin, lp(width = dp(18), height = dp(18), end = 6))
     }

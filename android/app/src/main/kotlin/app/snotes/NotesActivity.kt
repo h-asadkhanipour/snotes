@@ -266,6 +266,7 @@ class NotesActivity : Activity() {
         isFastCategory(category) -> getString(R.string.fast_category)
         category == "cards" -> getString(R.string.cards_title)
         category == "todo" -> getString(R.string.todo_title)
+        isRentCategory(category) -> getString(R.string.rent_title)
         else -> category
     }
 
@@ -460,7 +461,14 @@ class NotesActivity : Activity() {
 
     private fun showBrowse(warnings: String = "") {
         val cat = openCategory
-        if (cat != null && (notes.any { it.category == cat } || homeSettings.categories.any { it.equals(cat, ignoreCase = true) } || isCardCategory(cat) || isTodoCategory(cat))) {
+        if (cat != null && (
+            notes.any { it.category == cat } ||
+            homeSettings.categories.any { it.equals(cat, ignoreCase = true) } ||
+            isCardCategory(cat) ||
+            isTodoCategory(cat) ||
+            isRentCategory(cat) ||
+            isFastCategory(cat)
+        )) {
             showCategory(warnings)
         } else {
             openCategory = null
@@ -1212,6 +1220,8 @@ class NotesActivity : Activity() {
         }
         if (groups.keys.none { isCardCategory(it) }) groups["cards"] = emptyList()
         if (groups.keys.none { isTodoCategory(it) }) groups["todo"] = emptyList()
+        if (groups.keys.none { isRentCategory(it) }) groups["rent"] = emptyList()
+        if (groups.keys.none { isFastCategory(it) }) groups[FAST_CATEGORY] = emptyList()
         groups[DEBT_CATEGORY] = notes.filter { isDebtCategory(it.category) }
         groups[PEOPLE_CATEGORY] = notes.filter { isPeopleCategory(it.category) }
         groups[CHEQUE_CATEGORY] = notes.filter { isChequeCategory(it.category) }
@@ -1244,6 +1254,7 @@ class NotesActivity : Activity() {
                             isFastCategory(category) -> displayCategory(category)
                             category == "cards" -> displayCategory(category)
                             category == "todo" -> displayCategory(category)
+                            isRentCategory(category) -> displayCategory(category)
                             isDebtCategory(category) -> getString(R.string.bd_title)
                             isPeopleCategory(category) -> getString(R.string.pd_title)
                             isChequeCategory(category) -> getString(R.string.ch_title)
