@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Final verification (Phases 1-12 done, waiting for the push)
+Current phase: Final verification (Phases 1-13 done, waiting for the push)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -172,6 +172,13 @@ Finding: the owner could not run the app by following the guide. The guide stopp
 - [x] [docs] Same file, "Common errors": SDK location, licenses, emulator not starting, offline device, `INSTALL_FAILED_NO_MATCHING_ABIS`, `INSTALL_FAILED_UPDATE_INCOMPATIBLE`.
 - [x] Phase 12 verification: `git diff --check` prints nothing; `rg -n "sdkmanager --licenses|/dev/kvm|logcat" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
 - [x] Phase 12 commit: "Phase 12: local guide SDK setup and running the app"
+
+### Phase 13: Local guide, starting the emulator from a terminal
+Finding: on the owner's laptop both Gradle commands end with `BUILD SUCCESSFUL`, but `adb install` printed `adb: no devices/emulators found` because no emulator was running. The guide only said to start it in Device Manager. The terminal commands (`emulator -list-avds`, `emulator -avd <name>`, a second terminal), the note that a build does not start an emulator, and the answer about vendor phones were given in chat only. The owner has the devices `snotes_api34` and `Pixel_API36`.
+- [x] [docs] `docs/LOCAL_DEVELOPMENT.md`: start the emulator from a terminal (`-list-avds`, `-avd`), keep that terminal open, use a second one; prefer API 34.
+- [x] [docs] Same file: "Order of the steps" and the `no devices/emulators found` error mention starting the emulator; "Warnings" explain that there are no vendor images and how to use a custom hardware profile.
+- [x] Phase 13 verification: `git diff --check` prints nothing; `rg -n "emulator -avd|list-avds|hardware profile" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
+- [x] Phase 13 commit: "Phase 13: local guide emulator from terminal"
 
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.

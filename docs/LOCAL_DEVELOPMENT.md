@@ -82,6 +82,15 @@ sudo usermod -aG kvm $USER
 ```
 
 5. In Android Studio, open Device Manager, create a virtual device with an `x86_64` system image (API 34 is fine, Android 11 or newer is required) and start it with the play button. Wait until the Android home screen is shown in the emulator window.
+
+   You can also start it from a terminal, which prints the real error if it fails. List the devices you created, then start one by name (use the name printed by the first command):
+
+```
+$ANDROID_HOME/emulator/emulator -list-avds
+$ANDROID_HOME/emulator/emulator -avd snotes_api34
+```
+
+   Leave that terminal open, because the emulator runs in it, and use a second terminal for `adb` and `gradle`. If `-list-avds` prints nothing, no device exists yet: create one in Device Manager. Prefer the API 34 device. A device with a newer API (for example 36) usually works too, but this guide is tested with API 34.
 6. In a terminal, check that the emulator is listed. Wait until the state is `device`:
 
 ```
@@ -92,7 +101,7 @@ adb devices
 
 1. Build the native library with `cargo ndk` (next section). Without it the APK has no native library and the app crashes on start.
 2. Go into `android/` (`cd android`), then run `gradle testDebugUnitTest` and `gradle assembleDebug`.
-3. Check `adb devices` lists the emulator, then run `adb install`.
+3. Start the emulator (from Device Manager, or from a terminal as described in "Set up the Android SDK and emulator"), check `adb devices` lists it, then run `adb install`.
 
 ## Test the Rust code
 
@@ -146,7 +155,7 @@ For a wider view, run `adb logcat -d | grep -i -E "AndroidRuntime|UnsatisfiedLin
 - `JAVA_HOME is set to an invalid directory`: `~/.bashrc` points to a JDK folder that does not exist. Delete that `JAVA_HOME` line, or install Temurin 17 into `~/tools/jdk-17` as described in "Install Gradle 8.9", then open a new terminal.
 - The build fails and "What went wrong" shows only a version such as `25.0.5.1`: Gradle is running on a JDK newer than 17. See "Install Gradle 8.9" for the JDK 17 and `JAVA_HOME` steps. A terminal that was opened before the `JAVA_HOME` line was added to `~/.bashrc` still uses the old Java: run `source ~/.bashrc` or open a new terminal, then `gradle --stop`.
 - `gradle: command not found`: Gradle 8.9 is not installed or `~/.bashrc` was not reloaded. See "Install Gradle 8.9", then open a new terminal.
-- `adb: no devices/emulators found`: no emulator is running, or `adb` is not on `PATH`. Start the emulator in Device Manager and run `adb devices` until it shows `device`. If `gradle assembleDebug` failed, there is no APK to install either.
+- `adb: no devices/emulators found`: no emulator is running, or `adb` is not on `PATH`. Start the emulator in Device Manager, or run `$ANDROID_HOME/emulator/emulator -avd <name>` in a separate terminal (names come from `$ANDROID_HOME/emulator/emulator -list-avds`), then run `adb devices` until it shows `device`. A successful `gradle assembleDebug` does not start an emulator; it only builds the APK. If `gradle assembleDebug` failed, there is no APK to install either.
 - The app crashes on start in the emulator: the `x86_64` native library was not built. Run the `cargo ndk` command again, then `gradle assembleDebug`.
 
 - `SDK location not found` or `ANDROID_HOME is not set`: `ANDROID_HOME` is missing in this terminal. Add the line from "Set up the Android SDK and emulator" to `~/.bashrc`, run `source ~/.bashrc`, then `gradle --stop`.
@@ -159,6 +168,7 @@ For a wider view, run `adb logcat -d | grep -i -E "AndroidRuntime|UnsatisfiedLin
 ## Warnings
 
 - Use an emulator with the `x86_64` image and Android 11 or newer.
+- Android Studio has no Xiaomi or other vendor phone images; the emulator runs plain Android. To test a screen size, create a custom hardware profile in Device Manager (New Hardware Profile) with that phone's resolution and density. Vendor behavior (MIUI or HyperOS battery rules, own dialogs) can only be tested on a real phone, with fake data.
 - Use fake data only. Never put a real vault or real notes into a development build.
 - A local APK is signed with a debug key. It cannot update an app installed from a GitHub build, and a GitHub build cannot update it.
 - Never uninstall the app on a phone that holds a vault. Uninstalling deletes the vault file.
