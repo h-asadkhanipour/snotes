@@ -37,7 +37,15 @@ source ~/.bashrc
 gradle --version
 ```
 
-`gradle --version` must print Gradle 8.9 and a JVM of version 17. If it shows another Java, install Temurin JDK 17 and make it the active `java` (on Fedora: `sudo alternatives --config java`).
+`gradle --version` must print Gradle 8.9 and a JVM of version 17. Gradle 8.9 cannot read the version of a newer JDK (for example 25): the build then fails with only the Java version, such as `25.0.5.1`, under "What went wrong". Install JDK 17 and point `JAVA_HOME` at it (Fedora path shown), then stop the old daemon:
+
+```
+sudo dnf install -y java-17-openjdk-devel
+echo 'export JAVA_HOME="/usr/lib/jvm/java-17-openjdk"' >> ~/.bashrc
+source ~/.bashrc
+gradle --stop
+gradle --version
+```
 
 ## Set up the Android SDK and emulator
 
@@ -60,7 +68,7 @@ adb devices
 ## Order of the steps
 
 1. Build the native library with `cargo ndk` (next section). Without it the APK has no native library and the app crashes on start.
-2. In `android/`, run `gradle testDebugUnitTest`, then `gradle assembleDebug`.
+2. Go into `android/` (`cd android`), then run `gradle testDebugUnitTest` and `gradle assembleDebug`.
 3. Check `adb devices` lists the emulator, then run `adb install`.
 
 ## Test the Rust code
@@ -85,9 +93,10 @@ This builds only the `x86_64` library, which is the one the emulator needs. A bu
 
 ## Build and test the app
 
-Run from the `android/` folder:
+Run from the `android/` folder (the repo root has no Gradle build):
 
 ```
+cd android
 gradle testDebugUnitTest
 gradle assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -95,6 +104,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Common errors
 
+- `Directory ... does not contain a Gradle build`: you ran `gradle` in the repo root. Run `cd android` first.
+- The build fails and "What went wrong" shows only a version such as `25.0.5.1`: Gradle is running on a JDK newer than 17. See "Install Gradle 8.9" for the JDK 17 and `JAVA_HOME` steps.
 - `gradle: command not found`: Gradle 8.9 is not installed or `~/.bashrc` was not reloaded. See "Install Gradle 8.9", then open a new terminal.
 - `adb: no devices/emulators found`: no emulator is running, or `adb` is not on `PATH`. Start the emulator in Device Manager and run `adb devices` until it shows `device`. If `gradle assembleDebug` failed, there is no APK to install either.
 - The app crashes on start in the emulator: the `x86_64` native library was not built. Run the `cargo ndk` command again, then `gradle assembleDebug`.

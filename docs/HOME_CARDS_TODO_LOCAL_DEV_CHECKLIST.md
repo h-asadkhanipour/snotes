@@ -1,6 +1,6 @@
 # Local development docs, add button, cards tile, home tiles and todo checklists
 
-Current phase: Final verification (Phases 1-8 done, waiting for the push)
+Current phase: Final verification (Phases 1-9 done, waiting for the push)
 
 Goal: document local development and fix four UI issues in the Android app.
 
@@ -141,6 +141,14 @@ Finding: following the Phase 1 guide on a Fedora laptop failed with `gradle: com
 - [x] Phase 8 verification: `git diff --check` prints nothing; `rg -n "gradle-8.9-bin|adb devices" docs/LOCAL_DEVELOPMENT.md` shows both.
 - [x] Phase 8 commit: "Phase 8: local guide fixes"
 
+### Phase 9: Local guide, folder and JDK
+Finding: on the owner's laptop `gradle` was first run in the repo root (`does not contain a Gradle build`), then in `android/` it failed with only `25.0.5.1` under "What went wrong": the active `java` is JDK 25 and Gradle 8.9 cannot parse it. The guide did not say to `cd android` in the command block and did not cover the JDK 17 setup.
+- [x] [docs] `docs/LOCAL_DEVELOPMENT.md`: `cd android` inside the Gradle command block and in the order list.
+- [x] [docs] Same file: JDK 17 steps on Fedora (`java-17-openjdk-devel`, `JAVA_HOME` in `~/.bashrc`, `gradle --stop`, `gradle --version`), with the JDK 25 symptom explained.
+- [x] [docs] Same file, "Common errors": entries for `does not contain a Gradle build` and the bare version message.
+- [x] Phase 9 verification: `git diff --check` prints nothing; `rg -n "JAVA_HOME|cd android" docs/LOCAL_DEVELOPMENT.md` shows the new lines.
+- [x] Phase 9 commit: "Phase 9: local guide folder and JDK"
+
 ## Final verification
 - [ ] After the owner says to push: `git push`, then `gh run list --limit 4` and `gh run watch <run id> --exit-status`; both `CI` and `Android APK` are green.
 - [ ] On a phone or emulator, in English and Persian: the round + is in the same place on home, category, debts, people, cheques and invoices.
@@ -148,7 +156,7 @@ Finding: following the Phase 1 guide on a Fedora laptop failed with `gradle: com
 - [ ] With no card notes, the Cards tile opens an empty list and + shows the card fields.
 - [ ] An old todo note shows its title as the first item; ticking survives lock and unlock; a todo draft reopens; export shows the boxes.
 - [ ] A card that failed to scan before is now read; the manifest still has no CAMERA permission.
-- [ ] On the laptop, the updated `docs/LOCAL_DEVELOPMENT.md` works from a new terminal: Gradle runs, the emulator is listed by `adb devices`, the APK installs.
+- [ ] On the laptop, the updated `docs/LOCAL_DEVELOPMENT.md` works from a new terminal: JDK 17 is active, Gradle builds in `android/`, the emulator is listed by `adb devices`, the APK installs.
 
 ## Risks and open questions
 - [ ] Kotlin errors show only after a push, because phase commits are not compiled on the phone.
